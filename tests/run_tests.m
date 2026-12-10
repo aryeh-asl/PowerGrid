@@ -54,5 +54,16 @@ n = n + 1;
 mpc = export_matpower(net);
 assert(size(mpc.bus,1) == 40 && size(mpc.branch,2) == 13 && size(mpc.gen,2) == 21);
 n = n + 1;
+% frequency model: battery improves the nadir, AGC restores 50 Hz
+FP = freq_params(net, R, 1, 20); FP.t_end = 120;
+o1 = freq_sim(FP); o2 = freq_sim(FP, 'Pbess_MW', [0 500 0]);
+assert(o1.nadir_Hz < 50 && o1.nadir_Hz > 48.5 && o2.nadir_Hz > o1.nadir_Hz);
+o3 = freq_sim(FP, 'dP_MW', [300 0 0]);      % within the North's reserve
+assert(abs(o3.f_ss_Hz - 50) < 0.005);
+n = n + 1;
+% Simscape parameter struct is complete
+GP = grid_params(net, R, 1, 20);
+assert(numel(GP.Pload_MW) == 40 && numel(GP.trip_s) == 61 && abs(sum(GP.Pload_MW) - sum(D.load(:,20))) < 1e-6);
+n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
 end

@@ -3,7 +3,7 @@ function setup_powergrid()
 %   Run once per MATLAB session (or add to startup.m):
 %       >> setup_powergrid
 root = fileparts(mfilename('fullpath'));
-addpath(root, fullfile(root,'data'), fullfile(root,'lib'), fullfile(root,'simscape'), ...
+addpath(root, fullfile(root,'data'), fullfile(root,'lib'), fullfile(root,'simscape'), fullfile(root,'simulink'), ...
         fullfile(root,'tests'));
 fprintf('PowerGrid (Israel grid model) ready. Try:  main_demo\n');
 end

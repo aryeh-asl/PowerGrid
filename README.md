@@ -33,7 +33,7 @@
 ```
 PowerGrid/
 ├── setup_powergrid.m          הוספה ל-path
-├── main_demo.m                סקריפט הדגמה (9 סעיפים)
+├── main_demo.m                סקריפט הדגמה (10 סעיפים)
 ├── data/israel_grid.m         נתוני הרשת: 40 צמתים, 61 ענפים, תחנות כוח, ביקושים, אגירה
 ├── lib/                       מנוע הסימולציה
 │   ├── new_network / net_add / net_set / net_remove   עריכת הרשת
@@ -44,7 +44,14 @@ PowerGrid/
 │   ├── rank_storage_sites / optimize_storage           מיקום ותכנון אגירה
 │   ├── plot_grid / plot_dispatch                       גרפים
 │   └── export_matpower                                 יצוא ל-MATPOWER
-├── simscape/build_simscape_model.m   מחולל מודל Simulink/Simscape אוטומטי
+├── simscape/                  מודל רשת ב-Simscape Electrical
+│   ├── build_simscape_model.m     בניית המודל (פרמטרים מ-GP)
+│   ├── grid_params.m              מבנה הפרמטרים GP
+│   └── grid_model_set.m           שינוי פרמטר + Load Flow
+├── simulink/                  מודל דינמיקת תדר (3 אזורים)
+│   ├── build_frequency_model.m    בניית מודל Simulink עם חלון פרמטרים
+│   ├── freq_params.m              חישוב פרמטרים מהרשת
+│   └── freq_sim.m                 אותו מודל כקוד (לבדיקה / בלי Simulink)
 ├── tests/run_tests.m
 └── results/                   פלטים (קבצי MATPOWER, ‎.slx, ‎.mat)
 ```
@@ -121,22 +128,66 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
               'fuel', 'solar', 'cost', 0, 'co2', 0, 'profile', 'solar');
 ```
 
-### 5. Simulink / Simscape Electrical
-```matlab
-build_simscape_model                 % ברירת מחדל: 2025, יום קיץ, שעת שיא 20:00
-build_simscape_model('2030')         % תרחיש 2030
-R = run_opf(net25);                  % או: רשת ושעה לבחירתך
-mdl = build_simscape_model(net25, R, 1, 20, 'name', 'IsraelGrid2025_peak');
-```
-יוצר מודל Simulink תלת-פאזי (Phasor, ‏50 Hz) מבלוקי **Specialized Power Systems**:
-כל קו ← `Three-Phase PI Section Line`, שנאי 400/161 ← `Three-Phase Transformer (Two Windings)`,
-ביקוש ← `Three-Phase Series RLC Load`, תחנות ← `Three-Phase Source` (PV / Swing), סולארי, רוח, אגירה ו-HVDC ←
-מקורות PQ, ומדידת מתח בכל צומת. הבלוקים ממוקמים לפי הקואורדינטות הגאוגרפיות, ואחר כך מורץ
-Load Flow (`power_loadflow`) לאתחול. מכאן אפשר לדמות תקלות, ניתוק קווים, הוספת אגירה ועוד.
+### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
-> המחולל מאתר את הבלוקים בספרייה לפי שם (נתיבי הספרייה השתנו בין גרסאות). אם שם פרמטר
-> כלשהו שונה בגרסה שלך, תוצג אזהרה עם רשימת הפרמטרים שלא נקבעו – והמודל עדיין ייבנה.
-> לא הייתה לי אפשרות להריץ MATLAB/Simulink בסביבה שבה המודל נכתב; שאר הקוד נבדק ב-Octave.
+שני מודלים נוצרים אוטומטית מהנתונים ונשמרים ב-`results/` כקבצי ‎`.slx`:
+
+#### א. מודל רשת מלא ב-Simscape Electrical – `IsraelGrid.slx`
+```matlab
+build_simscape_model                 % 2025, יום קיץ, שעת שיא 20:00
+build_simscape_model('2030')         % תרחיש 2030
+mdl = build_simscape_model(net, R, 1, 20, 'name', 'IsraelGrid');   % שעה/רשת לבחירתך
+```
+מודל תלת-פאזי (Phasor, ‏50 Hz) מבלוקי **Specialized Power Systems**, כל 40 הצמתים ו-61 הענפים, ממוקמים לפי המפה:
+קווים (`PI Section Line`) עם **מפסק** (`Three-Phase Breaker`) בכל קו, שנאי 400/161, עומסים וסוללות קבלים,
+תחנות כוח (`Three-Phase Source`, PV / Swing), סולארי/רוח/HVDC (`RES_<bus>`, מקור PQ), אגירה (`STOR_<bus>`, מקור PQ),
+ומדידת מתח ב-pu בכל צומת (`V_<bus>`).
+
+**שינוי פרמטרים:** כל ערך בבלוקים הוא ביטוי של המבנה `GP` שנשמר ב-**Model Workspace** של המודל
+(למשל העומס בתל אביב הוא `GP.Pload_MW(20)*1e6`). לכן משנים פרמטר בלי לבנות את המודל מחדש:
+```matlab
+grid_model_set('IsraelGrid', 'Pload_MW', 'TLV', 2200)        % ביקוש בתל אביב [MW]
+grid_model_set('IsraelGrid', 'Pstor_MW', 'TLV', 500)         % אגירה בת"א פורקת 500 MW (שלילי = טעינה)
+grid_model_set('IsraelGrid', 'Pgen_MW', 'HAD400', 2000)      % שיבוץ תחנה
+grid_model_set('IsraelGrid', 'len_km', 'ARAVA-EILAT', 150)   % אורך קו
+grid_model_set('IsraelGrid', 'trip_s', 'TZF400-RHV400', 0.3) % ניתוק קו 400 ק"ו ב-t=0.3s
+grid_model_set('IsraelGrid', 'shunt_MVAr', 'JERUSALEM', 300) % סוללת קבלים
+sim('IsraelGrid')
+```
+`grid_model_set` מעדכן את `GP` ומריץ מחדש את ה-Load Flow. אפשר גם לערוך את `GP` ידנית ב-Model Explorer
+(‏Ctrl+H ← המודל ← Model Workspace). רשימת השדות: `help grid_params`.
+
+#### ב. מודל דינמיקת תדר ב-Simulink – `IsraelGridFrequency.slx`
+```matlab
+build_frequency_model                % פרמטרים מחושבים מהרשת: 2025, שעת שיא
+FP = freq_params(net30, R30, 3, 13); % או: 2030, צהרי אביב (אינרציה נמוכה)
+build_frequency_model(FP)
+```
+מודל אזורי (צפון / מרכז / דרום) מבלוקי Simulink בסיסיים בלבד (לא צריך Simscape): משוואת התנופה
+(אינרציה ושיכוך עומס), ווסת + טורבינה עם מגבלת רזרבה מסתובבת, תגובת תדר מהירה של סוללות,
+AGC וקווי חיבור בין האזורים. הפרמטרים (אינרציה H, הספק סוללות לכל אזור, גודל התקלה, באיזה אזור ומתי,
+קבועי זמן, קשיחות קווי החיבור...) נערכים ב**חלון דו-שיח**: לחיצה כפולה על הבלוק ← שינוי ← Run.
+סקופים מציגים תדר, זרימות בין אזורים, הספק סוללות וייצור; התוצאות נשמרות גם ל-workspace
+(`f_Hz`, ‏`ptie_MW`, ‏`pbess_MW`, ‏`pgov_MW`).
+
+אותן משוואות ממומשות גם ב-`freq_sim` (רץ גם בלי Simulink ובאוקטב), לבדיקה ולהשוואה:
+```matlab
+FP = freq_params(); o = freq_sim(FP, 'Pbess_MW', [0 500 0], 'dP_MW', [0 0 1000]);
+plot(o.t, o.f_Hz)
+```
+תוצאות לדוגמה (ניתוק יחידה של 575 MW):
+| מצב | שפל תדר |
+|---|---|
+| 2025, שיא ערב | ‏49.72 Hz |
+| 2025 + סוללה 500 MW במרכז | ‏49.86 Hz |
+| 2030, צהרי אביב, בלי סוללות (אינרציה נמוכה) | ‏48.75 Hz – מתחת לסף ניתוק העומסים |
+| 2030, צהרי אביב, עם הסוללות של התרחיש | ‏49.90 Hz |
+
+בשעת השיא של 2025 התדר לא חוזר בדיוק ל-50 Hz: הרזרבה המסתובבת בצפון (כ-460 MW) קטנה מהיחידה שנותקה,
+ובבקרת tie-line bias האזורים האחרים לא משלימים את החוסר – ממצא אמיתי של המודל.
+
+> לא הייתה לי אפשרות להריץ MATLAB/Simulink בסביבה שבה הקוד נכתב. המחוללים משתמשים בבלוקים סטנדרטיים
+> ומאתרים את בלוקי Simscape לפי שם; אם פרמטר לא נקבע בגרסה שלך תוצג אזהרה עם הרשימה. שאר הקוד נבדק ב-Octave.
 
 ### 6. MATPOWER
 ```matlab

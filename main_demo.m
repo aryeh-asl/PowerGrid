@@ -68,9 +68,34 @@ export_matpower(net25, fullfile(out, 'case_israel2025.m'));
 export_matpower(net30, fullfile(out, 'case_israel2030_spring13h.m'), R30, 3, 13);
 save(fullfile(out, 'israel_networks.mat'), 'net25', 'net30');
 
-%% 9. Generate the Simulink / Simscape Electrical model (evening peak 2025)
+%% 9. Simscape Electrical grid model (evening peak 2025), parameterised by GP
 if ~is_octave && license('test', 'Power_System_Blocks')
-    build_simscape_model(net25, R25, 1, 20, 'name', 'IsraelGrid2025_peak');
+    mdl = build_simscape_model(net25, R25, 1, 20, 'name', 'IsraelGrid');
+    % examples of changing parameters (model workspace struct GP):
+    % grid_model_set(mdl, 'Pstor_MW', 'TLV', 300);          % storage in Tel Aviv
+    % grid_model_set(mdl, 'trip_s', 'TZF400-RHV400', 0.5);   % trip a 400 kV line
+    % sim(mdl);
 else
-    fprintf('\nSimscape Electrical not available - skipping model generation.\n');
+    fprintf('\nSimscape Electrical not available - skipping the grid model.\n');
+end
+
+%% 10. Frequency dynamics: 3-area model (North / Center / South)
+% Reference simulation (works everywhere) ...
+FP25 = freq_params(net25, R25, 1, 20);                     % 2025 evening peak
+o1 = freq_sim(FP25);                                        % trip 575 MW in the North
+o2 = freq_sim(FP25, 'Pbess_MW', [0 500 0]);                 % + 500 MW battery in the centre
+fprintf('\n2025 peak, 575 MW trip: nadir %.3f Hz -> with 500 MW centre battery %.3f Hz\n', ...
+        o1.nadir_Hz, o2.nadir_Hz);
+FP30 = freq_params(net30, R30, 3, 13);                      % 2030 spring noon: low inertia
+o3 = freq_sim(FP30, 'Pbess_MW', [0 0 0]);
+o4 = freq_sim(FP30);
+fprintf('2030 solar noon:        nadir %.3f Hz (no batteries) -> %.3f Hz (with batteries)\n', ...
+        o3.nadir_Hz, o4.nadir_Hz);
+if ~is_octave
+    figure('Color','w'); plot(o3.t, o3.f_coi_Hz, o4.t, o4.f_coi_Hz, 'LineWidth', 1.5); grid on;
+    legend('2030 noon, no batteries', '2030 noon, with batteries'); xlabel('s'); ylabel('Hz');
+end
+% ... and the same model in Simulink, with a parameter dialog (double-click the block)
+if ~is_octave && license('test', 'Simulink')
+    build_frequency_model(FP30, 'name', 'IsraelGridFrequency');
 end
