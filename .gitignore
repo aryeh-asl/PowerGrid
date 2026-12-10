@@ -1,0 +1,6 @@
+results/*
+!results/.gitkeep
+*.asv
+*.slxc
+slprj/
+octave-workspace
