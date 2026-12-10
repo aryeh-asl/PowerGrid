@@ -123,7 +123,9 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 
 ### 5. Simulink / Simscape Electrical
 ```matlab
-R = run_opf(net25);
+build_simscape_model                 % ברירת מחדל: 2025, יום קיץ, שעת שיא 20:00
+build_simscape_model('2030')         % תרחיש 2030
+R = run_opf(net25);                  % או: רשת ושעה לבחירתך
 mdl = build_simscape_model(net25, R, 1, 20, 'name', 'IsraelGrid2025_peak');
 ```
 יוצר מודל Simulink תלת-פאזי (Phasor, ‏50 Hz) מבלוקי **Specialized Power Systems**:

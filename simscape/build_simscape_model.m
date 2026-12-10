@@ -1,6 +1,9 @@
 function mdl = build_simscape_model(net, R, d, hour, varargin)
 %BUILD_SIMSCAPE_MODEL  Generate a Simulink / Simscape Electrical model of the grid.
 %
+%   mdl = BUILD_SIMSCAPE_MODEL                      % Israel 2025, OPF summer
+%                                                   % day, evening peak 20:00
+%   mdl = BUILD_SIMSCAPE_MODEL('2030')              % same, scenario 2030
 %   mdl = BUILD_SIMSCAPE_MODEL(net)                 % peak-demand snapshot
 %   mdl = BUILD_SIMSCAPE_MODEL(net, R, d, hour)     % OPF hour (dispatch,
 %                                                   % storage, renewables)
@@ -26,7 +29,28 @@ function mdl = build_simscape_model(net, R, d, hour, varargin)
 %            'measure' (add bus measurements, default true)
 o = struct('name', 'IsraelGrid', 'loadflow', true, 'save', true, 'measure', true);
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k+1}; end
-if nargin < 2, R = []; end
+if ~exist('israel_grid', 'file')                 % path not set yet
+    run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_powergrid.m'));
+end
+if nargin < 1 || isempty(net), net = '2025'; end
+if ischar(net)                                   % scenario name -> OPF snapshot
+    net = israel_grid(net);
+    if nargin < 2
+        try
+            fprintf('Running OPF (summer day) for the dispatch snapshot...\n');
+            R = run_opf(net, 'seasons', {'summer'}); d = 1; hour = 20;
+        catch err
+            warning('build_simscape_model:opf', ...
+                'OPF failed (%s) - using a proportional peak dispatch instead.', err.message);
+            R = [];
+        end
+    end
+end
+if nargin < 2 && ~exist('R', 'var'), R = []; end
+if ~isempty(R)
+    if nargin < 3 || isempty(d), d = 1; end
+    if nargin < 4 || isempty(hour), hour = 20; end
+end
 
 % ------------------------------------------------- operating point per bus
 nb = numel(net.bus);
