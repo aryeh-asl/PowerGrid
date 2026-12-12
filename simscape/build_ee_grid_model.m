@@ -1,0 +1,240 @@
+function mdl = build_ee_grid_model(varargin)
+%BUILD_EE_GRID_MODEL  Simscape Electrical (ee_lib) model of the Israel grid - R2025b/R2026a+.
+%
+%   build_ee_grid_model                       % operating point of models/IsraelGrid_params.m
+%   build_ee_grid_model(net, R, d, hour)      % first re-export the parameters for an OPF hour
+%   build_ee_grid_model(..., 'name', 'IsraelGridSimscape', 'breakers', 'all', ...
+%                       'measure', {'TLV','JERUSALEM','EILAT'})
+%
+%   Specialized Power Systems (powerlib) was removed in R2026a; this builds
+%   the same network from current Simscape Electrical blocks:
+%     lines          Transmission Line (Three-Phase), positive/zero-sequence data
+%     breakers       Circuit Breaker (Three-Phase), opened by a Step at GP.trip_s
+%     transformers   Two-Winding Transformer (Three-Phase), Yg-Yg
+%     loads          Wye-Connected Load (parallel RLC: demand + capacitor bank)
+%     generation     Voltage Source (Three-Phase) behind short-circuit impedance,
+%                    EMF/angle from the AC load flow (gp_powerflow)
+%     measurements   Phase Voltage Sensor (Three-Phase) at selected buses -> scope
+%     solver         Solver Configuration, "Frequency and time" (phasor-speed)
+%                    equations, starting from steady state
+%
+%   PARAMETERS: every block value is an expression of the struct GP, created
+%   by models/IsraelGrid_params.m (bus and branch tables).  The model runs
+%   that script in its InitFcn: edit the tables -> press Run.
+%
+%   The builder sets each parameter by its dialog label and connects ports by
+%   their labels, so it adapts to small naming differences between releases.
+%   Anything it could not set is listed at the end and written to
+%   results/ee_build_report.txt.  If that happens, run EE_PROBE and send the
+%   file results/ee_probe.txt.
+o = struct('name', 'IsraelGridSimscape', 'breakers', 'all', 'save', true, 'open', true, ...
+           'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
+args = varargin;
+if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
+    net = args{1}; R = args{2}; d = args{3}; hour = args{4}; args = args(5:end);
+    export_grid_mdl(net, R, d, hour);              % rewrites models/IsraelGrid_params.m
+end
+for k = 1:2:numel(args), o.(args{k}) = args{k+1}; end
+if ~exist('IsraelGrid_params', 'file')
+    run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_powergrid.m'));
+end
+evalin('base', 'IsraelGrid_params;');
+GP = evalin('base', 'GP');
+nb = numel(GP.bus); nl = numel(GP.branch);
+report = {};
+
+L.src   = 'ee_lib/Sources/Voltage Source (Three-Phase)';
+L.line  = 'ee_lib/Passive/Lines/Transmission Line (Three-Phase)';
+L.brk   = 'ee_lib/Switches & Breakers/Circuit Breaker (Three-Phase)';
+L.trafo = 'ee_lib/Passive/Transformers/Two-Winding Transformer (Three-Phase)';
+L.load  = 'ee_lib/Passive/RLC Assemblies/Wye-Connected Load';
+L.vsens = 'ee_lib/Sensors & Transducers/Phase Voltage Sensor (Three-Phase)';
+L.gndn  = 'ee_lib/Connectors & References/Grounded Neutral (Three-Phase)';
+L.ref   = 'ee_lib/Connectors & References/Electrical Reference';
+L.solv  = 'nesl_utility/Solver Configuration';
+L.s2ps  = 'nesl_utility/Simulink-PS Converter';
+L.ps2s  = 'nesl_utility/PS-Simulink Converter';
+load_system('ee_lib'); load_system('nesl_utility');
+
+mdl = o.name;
+if bdIsLoaded(mdl), close_system(mdl, 0); end
+new_system(mdl);
+if o.open, open_system(mdl); end
+set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1e-3', ...
+    'PreLoadFcn', 'try, IsraelGrid_params; catch e, warning(e.message); end', ...
+    'InitFcn', 'IsraelGrid_params');
+
+K = 1600;
+lat = zeros(nb,1); lon = zeros(nb,1);
+netb = israel_grid_coords();
+for i = 1:nb
+    j = find(strcmp(netb.name, GP.bus{i}), 1);
+    if isempty(j), lat(i) = 31.5; lon(i) = 34.9; else, lat(i) = netb.lat(j); lon(i) = netb.lon(j); end
+end
+pos = @(i) [(lon(i) - 34.2)*K, (33.4 - lat(i))*K];
+anchor = cell(nb,1);                         % {block handle, port label} of each bus node
+    function [h] = add(lib, nm, p, w, hgt)
+        h = add_block(lib, [mdl '/' nm], 'Position', [p(1) p(2) p(1)+w p(2)+hgt]);
+    end
+    function setp(h, prompt, val, unit)
+        if nargin < 4, unit = ''; end
+        [okk, m] = ee_set(h, prompt, val, unit);
+        if ~okk, report{end+1} = m; end
+    end
+    function conn(h1, p1, h2, p2)
+        [okk, m] = ee_connect(h1, p1, h2, p2);
+        if ~okk, report{end+1} = m; end
+    end
+    function attach(i, h, p)                 % connect a three-phase port to bus i
+        if isempty(anchor{i}), anchor{i} = {h, p}; else, conn(h, p, anchor{i}{1}, anchor{i}{2}); end
+    end
+    function ground(h, p, where)
+        g = add(L.ref, sprintf('GND_%d', gcount()), where, 20, 20);
+        conn(h, p, g, 'V');
+    end
+
+% ---------------------------------------------------------------- solver
+hs = add(L.solv, 'Solver Configuration', [20 20], 60, 40);
+try
+    set_param(hs, 'EquationFormulation', 'NE_FREQUENCY_TIME_EF', 'DoDC', 'on');
+catch err
+    report{end+1} = ['Solver Configuration: ' err.message];
+end
+ground(hs, 'port', [20 80]);
+
+% ----------------------------------------------------------------- buses
+for i = 1:nb
+    p = pos(i); is = num2str(i); nm = GP.bus{i};
+    if GP.Pload_MW(i) > 0 || GP.shunt_MVAr(i) > 0 || GP.has_src(i)
+        h = add(L.load, ['Load_' nm], p + [30 30], 40, 40);
+        setp(h, 'Parameterization', {'rated|power', 'component'});
+        setp(h, 'Component structure', {'parallel.*rlc|rlc.*parallel', 'series'});
+        setp(h, 'Rated voltage', ['GP.V_pu(' is ')*GP.kv(' is ')*1e3'], 'V');
+        setp(h, 'Rated electrical frequency|Rated frequency', 'GP.f0', 'Hz');
+        setp(h, '^Real power|Active power', ['GP.Pload_eff_MW(' is ')*1e6'], 'W');
+        setp(h, 'Inductive reactive power', ['max(GP.Qload_MVAr(' is '),0.01)*1e6']);
+        setp(h, 'Capacitive reactive power', ['-max(GP.shunt_MVAr(' is ')*GP.V_pu(' is ')^2,1e-3)*1e6']);
+        attach(i, h, '~');
+        ground(h, 'n', p + [80 40]);
+    end
+    if GP.has_src(i)
+        h = add(L.src, ['Src_' nm], p + [-90 30], 40, 50);
+        setp(h, 'Rated voltage', ['GP.Esrc_pu(' is ')*GP.kv(' is ')*1e3'], 'V');
+        setp(h, 'Phase shift', ['GP.Esrc_deg(' is ')'], 'deg');
+        setp(h, '^Frequency', 'GP.f0', 'Hz');
+        setp(h, 'Source impedance$', {'x/r|ratio', ''});
+        setp(h, 'Short-circuit', ['GP.Ssc_MVA(' is ')*1e6'], 'V*A');
+        setp(h, 'X/R', ['GP.XR(' is ')']);
+        attach(i, h, '~');
+        ground(h, 'n', p + [-90 90]);
+    end
+    if any(strcmp(o.measure, nm))
+        h = add(L.vsens, ['Vsens_' nm], p + [40 -80], 40, 40);
+        attach(i, h, '~1');
+        g = add(L.gndn, ['VsensGnd_' nm], p + [100 -80], 20, 20);
+        conn(h, '~2', g, '~');
+        c = add(L.ps2s, ['V_' nm], p + [40 -130], 30, 20);
+        conn(h, 'V', c, 'input');
+        k = add_block('simulink/Math Operations/Gain', [mdl '/Vpu_' nm], ...
+            'Position', [p(1)+90 p(2)-130 p(1)+130 p(2)-110], ...
+            'Gain', ['1/(GP.kv(' is ')*1e3*sqrt(2/3))']);
+        add_line(mdl, ['V_' nm '/1'], ['Vpu_' nm '/1']);
+        add_block('simulink/Sinks/Scope', [mdl '/Scope_' nm], ...
+            'Position', [p(1)+150 p(2)-135 p(1)+180 p(2)-105]);
+        add_line(mdl, ['Vpu_' nm '/1'], ['Scope_' nm '/1']);
+        add_block('simulink/Sinks/To Workspace', [mdl '/ToWs_' nm], ...
+            'Position', [p(1)+150 p(2)-95 p(1)+220 p(2)-75], ...
+            'VariableName', ['V_' nm], 'SaveFormat', 'Structure With Time');
+        add_line(mdl, ['Vpu_' nm '/1'], ['ToWs_' nm '/1']);
+        set_param(k, 'BackgroundColor', 'cyan');
+    end
+end
+
+% -------------------------------------------------------------- branches
+for k = 1:nl
+    if ~GP.in_service(k), continue; end
+    f = GP.from(k); t = GP.to(k); ks = num2str(k);
+    p = (pos(f) + pos(t))/2; bn = regexprep(GP.branch{k}, '[^A-Za-z0-9_\-]', '_');
+    if GP.is_trafo(k)
+        h = add(L.trafo, bn, p, 50, 50);
+        setp(h, 'Rated apparent power', ['GP.Sn_MVA(' ks ')*1e6'], 'V*A');
+        setp(h, 'Rated electrical frequency', 'GP.f0', 'Hz');
+        setp(h, 'Winding 1 connection', {'grounded', ''});
+        setp(h, 'Winding 2 connection', {'grounded', ''});
+        setp(h, 'Primary rated voltage', sprintf('GP.kv(%d)*1e3', f), 'V');
+        setp(h, 'Secondary rated voltage', sprintf('GP.kv(%d)*1e3', t), 'V');
+        setp(h, 'Primary winding resistance', ['GP.R_pu(' ks ')/2']);
+        setp(h, 'Secondary winding resistance', ['GP.R_pu(' ks ')/2']);
+        setp(h, '^Leakage reactance', {'include', 'exclude'});
+        setp(h, 'Primary leakage', ['GP.X_pu(' ks ')/2']);
+        setp(h, 'Secondary leakage', ['GP.X_pu(' ks ')/2']);
+        attach(f, h, '~1');
+        attach(t, h, '~2');
+    else
+        h = add(L.line, bn, p, 50, 30);
+        setp(h, '^Parameterization', {'sequence', ''});
+        setp(h, 'Line length', ['GP.len_km(' ks ')'], 'km');
+        setp(h, 'Frequency used', 'GP.f0', 'Hz');
+        setp(h, 'Positive-sequence resistance', ['GP.R_ohm_km(' ks ')'], 'Ohm/km');
+        setp(h, 'Zero-sequence resistance', ['3*GP.R_ohm_km(' ks ')'], 'Ohm/km');
+        setp(h, 'Positive-sequence inductance', ['GP.L_H_km(' ks ')'], 'H/km');
+        setp(h, 'Zero-sequence inductance', ['3*GP.L_H_km(' ks ')'], 'H/km');
+        setp(h, 'Positive-sequence capacitance', ['GP.C_F_km(' ks ')'], 'F/km');
+        setp(h, 'Zero-sequence capacitance', ['0.6*GP.C_F_km(' ks ')'], 'F/km');
+        setp(h, 'Number of segments', 1);
+        gl = add(L.ref, ['GND_' bn], p + [10 45], 20, 20);
+        conn(h, 'g1', gl, 'V'); conn(h, 'g2', gl, 'V');
+        use_brk = strcmp(o.breakers, 'all') || ...
+                  (strcmp(o.breakers, '400') && GP.kv(f) >= 300);
+        if use_brk
+            b = add(L.brk, [bn '_CB'], p + [-80 0], 40, 30);
+            setp(b, 'Breaker behavior', {'threshold', 'zero|current'});
+            setp(b, '^Threshold', 0.5);
+            st = add_block('simulink/Sources/Step', [mdl '/' bn '_trip'], ...
+                'Position', [p(1)-160 p(2)-45 p(1)-130 p(2)-25], ...
+                'Time', ['GP.trip_s(' ks ')'], 'Before', '0', 'After', '1');
+            cv = add(L.s2ps, [bn '_S2PS'], p + [-115 -45], 25, 20);
+            try, set_param(cv, 'FilteringAndDerivatives', 'zero'); catch, end
+            add_line(mdl, [get_param(st, 'Name') '/1'], [get_param(cv, 'Name') '/1']);
+            conn(cv, 'output', b, 'vT');
+            attach(f, b, '~1');
+            conn(b, '~2', h, '~1');
+        else
+            attach(f, h, '~1');
+        end
+        attach(t, h, '~2');
+    end
+end
+
+% ---------------------------------------------------------------- report
+out = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'results');
+if ~exist(out, 'dir'), mkdir(out); end
+fid = fopen(fullfile(out, 'ee_build_report.txt'), 'w');
+fprintf(fid, 'build_ee_grid_model %s, MATLAB %s\n', datestr(now), version);
+fprintf(fid, '%s\n', report{:});
+fclose(fid);
+if isempty(report)
+    fprintf('Model built without warnings.\n');
+else
+    fprintf(2, ['%d parameter(s)/connection(s) could not be set - see results/ee_build_report.txt.\n' ...
+        'Please run  ee_probe  and send results/ee_probe.txt.\n'], numel(report));
+    fprintf('  %s\n', report{1:min(10, end)});
+end
+if o.save
+    f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'models', [mdl '.slx']);
+    save_system(mdl, f);
+    fprintf('Saved %s\n', f);
+end
+fprintf('Run it with  sim(''%s'')  - parameters: models/IsraelGrid_params.m\n', mdl);
+end
+
+function n = gcount()
+persistent c
+if isempty(c), c = 0; end
+c = c + 1; n = c;
+end
+
+function b = israel_grid_coords()
+net = israel_grid('2025');
+b.name = {net.bus.name}; b.lat = [net.bus.lat]; b.lon = [net.bus.lon];
+end

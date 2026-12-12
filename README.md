@@ -48,6 +48,9 @@ PowerGrid/
 │   ├── build_simscape_model.m     בניית המודל (פרמטרים מ-GP)
 │   ├── grid_params.m              מבנה הפרמטרים GP
 │   ├── grid_model_set.m           שינוי פרמטר + Load Flow
+│   ├── build_ee_grid_model.m      מודל Simscape Electrical (ee_lib) ל-R2026a ואילך
+│   ├── ee_set.m / ee_connect.m    קביעת פרמטרים וחיבורים לפי תוויות
+│   ├── ee_probe.m                 תיעוד שמות הבלוקים בגרסה המותקנת
 │   ├── gp_powerflow.m             זרימת עומסים מקובץ הפרמטרים + אתחול מקורות
 │   └── export_grid_mdl.m          יצוא המודל לקובץ ‎.mdl
 ├── models/                    מודלים מוכנים: IsraelGrid.mdl, IsraelGridFrequency.mdl + קבצי פרמטרים
@@ -134,11 +137,32 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 
 ### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
+#### ‼️ MATLAB R2026a ואילך: מודל הרשת ב-Simscape Electrical (`ee_lib`)
+ב-R2026a הוסרה הספרייה **Specialized Power Systems** (powerlib), ולכן `models/IsraelGrid.mdl` לא נפתח בגרסאות האלה
+("The Specialized Power Systems library has been removed in R2026a"). לגרסאות האלה יש בונה מודל
+מבלוקי Simscape Electrical העדכניים:
+```matlab
+setup_powergrid
+build_ee_grid_model                  % בונה ושומר models/IsraelGridSimscape.slx
+sim('IsraelGridSimscape')
+```
+- קווים: `Transmission Line (Three-Phase)` (פרמטרים של רצף חיובי/אפס), מפסק `Circuit Breaker (Three-Phase)` בכל קו
+  שנפתח בזמן `trip_s`; שנאים: `Two-Winding Transformer (Three-Phase)`; עומסים וקבלים: `Wye-Connected Load`;
+  ייצור: `Voltage Source (Three-Phase)` מאחורי עכבת קצר; מדידת מתח (pu) בצמתים נבחרים עם Scope.
+- Solver Configuration במצב **Frequency and time** (מהיר כמו phasor), מתחיל ממצב יציב.
+- **אותו קובץ פרמטרים** – `models/IsraelGrid_params.m`: עורכים את הטבלאות ולוחצים Run.
+- לשעה/תרחיש אחר: `build_ee_grid_model(net, R, d, hour)`.
+
+הבונה קובע כל פרמטר לפי התווית שלו בחלון הבלוק ומחבר יציאות לפי התוויות שלהן, כדי להתאים להבדלי שמות בין גרסאות.
+אם משהו לא נקבע, הוא ממשיך ורושם זאת ב-`results/ee_build_report.txt`. במקרה כזה הריצו `ee_probe` ושלחו את
+`results/ee_probe.txt` – הקובץ מתעד את שמות הפרמטרים והיציאות המדויקים בגרסה שלכם.
+> הבונה הזה לא הורץ עדיין ב-MATLAB (אין MATLAB בסביבה שבה נכתב). מודל התדר (`IsraelGridFrequency`) אינו תלוי בספרייה שהוסרה.
+
 #### מודלים מוכנים בתיקייה `models/` (פותחים ישירות)
 
 | קובץ | מה זה | דרישות |
 |---|---|---|
-| `models/IsraelGrid.mdl` | רשת ההולכה המלאה ב-**Simscape Electrical** (40 צמתים, 61 ענפים, 224 בלוקים) | Simulink + Simscape Electrical |
+| `models/IsraelGrid.mdl` | רשת ההולכה המלאה ב-**Specialized Power Systems** (40 צמתים, 61 ענפים, 224 בלוקים) – **עד R2025b בלבד** | Simulink + Simscape Electrical |
 | `models/IsraelGrid_params.m` | **כל הפרמטרים** של המודל בשתי טבלאות קריאות (צמתים, ענפים) | |
 | `models/IsraelGridFrequency.mdl` | דינמיקת תדר, 3 אזורים, ב-**Simulink** (86 בלוקים) | Simulink בלבד |
 | `models/IsraelGridFrequency_params.m` | הפרמטרים של מודל התדר | |
