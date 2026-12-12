@@ -58,6 +58,8 @@ load_system('ee_lib'); load_system('nesl_utility');
 
 mdl = o.name;
 if bdIsLoaded(mdl), close_system(mdl, 0); end
+slx = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'models', [mdl '.slx']);
+if o.save && exist(slx, 'file'), delete(slx); end   % rebuilt below; avoids the "shadowing" warning
 new_system(mdl);
 if o.open, open_system(mdl); end
 set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1e-3', ...
@@ -225,6 +227,7 @@ else
         'Please run  ee_probe  and send results/ee_probe.txt.\n'], numel(report));
     fprintf('  %s\n', report{1:min(10, end)});
 end
+try, set_param(mdl, 'ZoomFactor', 'FitSystem'); catch, end
 if o.save
     f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'models', [mdl '.slx']);
     save_system(mdl, f);
