@@ -3,7 +3,8 @@ function mdl = build_ee_grid_model(varargin)
 %
 %   build_ee_grid_model                       % operating point of models/IsraelGrid_params.m
 %   build_ee_grid_model(net, R, d, hour)      % first re-export the parameters for an OPF hour
-%   build_ee_grid_model(..., 'name', 'IsraelGridSimscape', 'breakers', 'all', ...
+%   build_ee_grid_model(..., 'name', 'IsraelGridSimscape', 'breakers', 'trip', ...
+%                       'formulation', 'freqtime', ...
 %                       'measure', {'TLV','JERUSALEM','EILAT'})
 %
 %   Specialized Power Systems (powerlib) was removed in R2026a; this builds
@@ -27,7 +28,15 @@ function mdl = build_ee_grid_model(varargin)
 %   Anything it could not set is listed at the end and written to
 %   results/ee_build_report.txt.  If that happens, run EE_PROBE and send the
 %   file results/ee_probe.txt.
-o = struct('name', 'IsraelGridSimscape', 'breakers', 'all', 'save', true, 'open', true, ...
+%   'breakers'    'trip' (default) - only on lines whose GP.trip_s < 1e5
+%                 '400'  - on every 400 kV line,  'all' - on every line,  'none'
+%                 Each breaker adds a switch, a converter and a Step block, and
+%                 makes the equation system larger: change GP.trip_s of a line
+%                 and rebuild, or build with 'all' to trip lines freely.
+%   'formulation' 'freqtime' (default, phasor-speed) or 'time' (instantaneous)
+t_build = tic;
+o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
+           'formulation', 'freqtime', ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -42,6 +51,7 @@ evalin('base', 'IsraelGrid_params;');
 GP = evalin('base', 'GP');
 nb = numel(GP.bus); nl = numel(GP.branch);
 report = {};
+n_brk = 0;
 
 L.src   = 'ee_lib/Sources/Voltage Source (Three-Phase)';
 L.line  = 'ee_lib/Passive/Lines/Transmission Line (Three-Phase)';
@@ -102,7 +112,11 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
 % ---------------------------------------------------------------- solver
 hs = add(L.solv, 'Solver Configuration', [20 20], 60, 40);
 try
-    set_param(hs, 'EquationFormulation', 'NE_FREQUENCY_TIME_EF', 'DoDC', 'on');
+    if strcmpi(o.formulation, 'time')
+        set_param(hs, 'EquationFormulation', 'NE_TIME_EF', 'DoDC', 'on');
+    else
+        set_param(hs, 'EquationFormulation', 'NE_FREQUENCY_TIME_EF', 'DoDC', 'on');
+    end
 catch err
     report{end+1} = ['Solver Configuration: ' err.message];
 end
@@ -192,7 +206,9 @@ for k = 1:nl
         gl = add(L.ref, ['GND_' bn], p + [10 45], 20, 20);
         conn(h, 'g1', gl, 'V'); conn(h, 'g2', gl, 'V');
         use_brk = strcmp(o.breakers, 'all') || ...
-                  (strcmp(o.breakers, '400') && GP.kv(f) >= 300);
+                  (strcmp(o.breakers, '400') && GP.kv(f) >= 300) || ...
+                  (strcmp(o.breakers, 'trip') && GP.trip_s(k) < 1e5);
+        n_brk = n_brk + use_brk;
         if use_brk
             b = add(L.brk, [bn '_CB'], p + [-80 0], 40, 30);
             setp(b, 'Breaker behavior', {'threshold|CrossingDisable', 'zero.*current|CrossingEnable'});
@@ -233,7 +249,10 @@ if o.save
     save_system(mdl, f);
     fprintf('Saved %s\n', f);
 end
-fprintf('Run it with  sim(''%s'')  - parameters: models/IsraelGrid_params.m\n', mdl);
+nblk = numel(find_system(mdl, 'SearchDepth', 1, 'Type', 'Block'));
+fprintf('Build time %.1f s: %d blocks, %d breakers, formulation %s.\n', ...
+    toc(t_build), nblk, n_brk, o.formulation);
+fprintf('Run it with  run_ee_grid  (timed)  or  sim(''%s'')  - parameters: models/IsraelGrid_params.m\n', mdl);
 end
 
 function n = gcount()

@@ -51,6 +51,7 @@ PowerGrid/
 │   ├── build_ee_grid_model.m      מודל Simscape Electrical (ee_lib) ל-R2026a ואילך
 │   ├── ee_set.m / ee_connect.m    קביעת פרמטרים וחיבורים לפי תוויות
 │   ├── ee_probe.m                 תיעוד שמות הבלוקים בגרסה המותקנת
+│   ├── run_ee_grid.m              הרצה עם מדידת זמנים (tic/toc) לכל שלב
 │   ├── gp_powerflow.m             זרימת עומסים מקובץ הפרמטרים + אתחול מקורות
 │   └── export_grid_mdl.m          יצוא המודל לקובץ ‎.mdl
 ├── models/                    מודלים מוכנים: IsraelGrid.mdl, IsraelGridFrequency.mdl + קבצי פרמטרים
@@ -144,10 +145,14 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 ```matlab
 setup_powergrid
 build_ee_grid_model                  % בונה ושומר models/IsraelGridSimscape.slx
-sim('IsraelGridSimscape')
+out = run_ee_grid;                   % מריץ ומודד זמנים (tic/toc) – results/ee_timing.txt
 ```
-- קווים: `Transmission Line (Three-Phase)` (פרמטרים של רצף חיובי/אפס), מפסק `Circuit Breaker (Three-Phase)` בכל קו
-  שנפתח בזמן `trip_s`; שנאים: `Two-Winding Transformer (Three-Phase)`; עומסים וקבלים: `Wye-Connected Load`;
+`run_ee_grid` מדפיס זמן לכל שלב: בנייה, הידור (update diagram – יצירת המשוואות של Simscape), אתחול
+(מצב יציב) והרצה. אפשרויות: `run_ee_grid('stop',0.2,'timeout',600)`,
+`run_ee_grid('rebuild',true,'breakers','none','formulation','time')`.
+- קווים: `Transmission Line (Three-Phase)` (פרמטרים של רצף חיובי/אפס), מפסק `Circuit Breaker (Three-Phase)` רק בקווים
+  שיש להם `trip_s` < 1e5 (ברירת המחדל `'breakers','trip'`; גם `'400'`, `'all'`, `'none'`) – כדי לנתק קו, קבעו לו
+  `trip_s` ובנו מחדש; שנאים: `Two-Winding Transformer (Three-Phase)`; עומסים וקבלים: `Wye-Connected Load`;
   ייצור: `Voltage Source (Three-Phase)` מאחורי עכבת קצר; מדידת מתח (pu) בצמתים נבחרים עם Scope.
 - Solver Configuration במצב **Frequency and time** (מהיר כמו phasor), מתחיל ממצב יציב.
 - **אותו קובץ פרמטרים** – `models/IsraelGrid_params.m`: עורכים את הטבלאות ולוחצים Run.
@@ -156,7 +161,7 @@ sim('IsraelGridSimscape')
 הבונה קובע כל פרמטר לפי התווית שלו בחלון הבלוק ומחבר יציאות לפי התוויות שלהן, כדי להתאים להבדלי שמות בין גרסאות.
 אם משהו לא נקבע, הוא ממשיך ורושם זאת ב-`results/ee_build_report.txt`. במקרה כזה הריצו `ee_probe` ושלחו את
 `results/ee_probe.txt` – הקובץ מתעד את שמות הפרמטרים והיציאות המדויקים בגרסה שלכם.
-> הבונה הזה לא הורץ עדיין ב-MATLAB (אין MATLAB בסביבה שבה נכתב). מודל התדר (`IsraelGridFrequency`) אינו תלוי בספרייה שהוסרה.
+> נבדק ב-R2026a Update 3: נבנה ללא אזהרות. מודל התדר (`IsraelGridFrequency`) אינו תלוי בספרייה שהוסרה.
 
 #### מודלים מוכנים בתיקייה `models/` (פותחים ישירות)
 
