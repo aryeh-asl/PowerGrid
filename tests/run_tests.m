@@ -65,5 +65,15 @@ n = n + 1;
 GP = grid_params(net, R, 1, 20);
 assert(numel(GP.Pload_MW) == 40 && numel(GP.trip_s) == 61 && abs(sum(GP.Pload_MW) - sum(D.load(:,20))) < 1e-6);
 n = n + 1;
+% exported .mdl models: files written, parameter scripts load and converge
+tmp = tempname; mkdir(tmp);
+export_frequency_mdl(FP, tmp, 'TestFreq');
+export_grid_mdl(net, R, 1, 20, tmp, 'TestGrid');
+assert(exist(fullfile(tmp, 'TestFreq.mdl'), 'file') && exist(fullfile(tmp, 'TestGrid.mdl'), 'file'));
+run(fullfile(tmp, 'TestGrid_params.m'));
+assert(GP.converged && GP.losses_MW > 0);
+run(fullfile(tmp, 'TestFreq_params.m'));
+assert(isequal(FP.dP_MW, [575 0 0]));
+n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
 end

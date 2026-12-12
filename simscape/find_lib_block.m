@@ -15,8 +15,11 @@ for i = 1:numel(libs)
     catch
         continue
     end
+    % library names may contain line breaks (e.g. 'Three-Phase Transformer\n(Two
+    % Windings)'), so match with any whitespace between words
+    pat = ['^' strrep(regexptranslate('escape', name), ' ', '\s+') '$'];
     hit = find_system(libs{i}, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
-                      'SearchDepth', 4, 'Name', name);
+                      'SearchDepth', 4, 'RegExp', 'on', 'Name', pat);
     hit = hit(~strcmp(hit, libs{i}));
     if ~isempty(hit)
         [~, j] = min(cellfun(@numel, hit));   % shortest = the library block itself

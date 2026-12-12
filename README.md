@@ -47,11 +47,15 @@ PowerGrid/
 ├── simscape/                  מודל רשת ב-Simscape Electrical
 │   ├── build_simscape_model.m     בניית המודל (פרמטרים מ-GP)
 │   ├── grid_params.m              מבנה הפרמטרים GP
-│   └── grid_model_set.m           שינוי פרמטר + Load Flow
+│   ├── grid_model_set.m           שינוי פרמטר + Load Flow
+│   ├── gp_powerflow.m             זרימת עומסים מקובץ הפרמטרים + אתחול מקורות
+│   └── export_grid_mdl.m          יצוא המודל לקובץ ‎.mdl
+├── models/                    מודלים מוכנים: IsraelGrid.mdl, IsraelGridFrequency.mdl + קבצי פרמטרים
 ├── simulink/                  מודל דינמיקת תדר (3 אזורים)
 │   ├── build_frequency_model.m    בניית מודל Simulink עם חלון פרמטרים
 │   ├── freq_params.m              חישוב פרמטרים מהרשת
-│   └── freq_sim.m                 אותו מודל כקוד (לבדיקה / בלי Simulink)
+│   ├── freq_sim.m                 אותו מודל כקוד (לבדיקה / בלי Simulink)
+│   └── export_frequency_mdl.m     יצוא המודל לקובץ ‎.mdl
 ├── tests/run_tests.m
 └── results/                   פלטים (קבצי MATPOWER, ‎.slx, ‎.mat)
 ```
@@ -130,9 +134,44 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 
 ### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
-שני מודלים נוצרים אוטומטית מהנתונים ונשמרים ב-`results/` כקבצי ‎`.slx`:
+#### מודלים מוכנים בתיקייה `models/` (פותחים ישירות)
 
-#### א. מודל רשת מלא ב-Simscape Electrical – `IsraelGrid.slx`
+| קובץ | מה זה | דרישות |
+|---|---|---|
+| `models/IsraelGrid.mdl` | רשת ההולכה המלאה ב-**Simscape Electrical** (40 צמתים, 61 ענפים, 224 בלוקים) | Simulink + Simscape Electrical |
+| `models/IsraelGrid_params.m` | **כל הפרמטרים** של המודל בשתי טבלאות קריאות (צמתים, ענפים) | |
+| `models/IsraelGridFrequency.mdl` | דינמיקת תדר, 3 אזורים, ב-**Simulink** (86 בלוקים) | Simulink בלבד |
+| `models/IsraelGridFrequency_params.m` | הפרמטרים של מודל התדר | |
+
+```matlab
+setup_powergrid                    % מוסיף גם את models/ ל-path
+open_system('IsraelGrid')          % או לחיצה כפולה על הקובץ
+sim('IsraelGrid')
+open_system('IsraelGridFrequency'); sim('IsraelGridFrequency')
+```
+
+**שינוי פרמטרים:** פותחים את קובץ ה-`_params.m`, משנים ערך בטבלה ולוחצים Run במודל.
+המודל מריץ את קובץ הפרמטרים בכל הרצה (InitFcn). במודל הרשת הקובץ גם פותר מחדש את זרימת העומסים
+ומעדכן את המתחים והזוויות של המקורות, כך שהסימולציה מתחילה בנקודת העבודה החדשה. דוגמאות בטבלאות:
+`Pstor_MW` של `'TLV'` = 500 (סוללה בת"א), `trip_s` של `'TZF400-RHV400'` = 0.3 (ניתוק קו), `Pload_MW`, `len_km`, `shunt_MVAr`...
+מתח כל צומת זמין כאות בשם `V_<bus>` (בלוק From בשם `V_TLV`, למשל).
+
+המודלים שמורים בפורמט הטקסט של Simulink (`.mdl`) כדי שיהיה אפשר לעקוב אחרי שינויים ב-Git; אפשר לשמור אותם כ-`.slx` (Save As).
+ליצירה מחדש עבור תרחיש או שעה אחרים:
+```matlab
+net = israel_grid('2030'); R = run_opf(net, 'seasons', {'spring'});
+export_grid_mdl(net, R, 1, 13)                 % models/IsraelGrid.mdl  (צהרי אביב 2030)
+export_frequency_mdl(freq_params(net, R, 1, 13))
+```
+
+**בדיקות שבוצעו (בלי MATLAB):** מודל התדר נקרא מקובץ ה-`.mdl` ונסומלץ בכלי עצמאי – התוצאה זהה ל-`freq_sim`
+(שפל 49.7243 Hz). במודל הרשת, המעגל שוחזר מהחיבורים ומהפרמטרים בקובץ ה-`.mdl` ונפתר – המתחים
+זהים לזרימת העומסים עד ‎7·10⁻⁶ pu. מה שלא נבדק: פתיחה בפועל ב-Simulink (שמות הפרמטרים של בלוקי
+Specialized Power Systems ונתיבי הספרייה `powerlib/...`). אם מופיעה שגיאה בפתיחה – שלחו אותה ואתקן.
+
+#### בנייה מתוך סקריפט (חלופה)
+אותם מודלים אפשר לבנות גם ישירות דרך ה-API של Simulink:
+##### א. מודל רשת מלא ב-Simscape Electrical – `build_simscape_model`
 ```matlab
 build_simscape_model                 % 2025, יום קיץ, שעת שיא 20:00
 build_simscape_model('2030')         % תרחיש 2030
@@ -157,7 +196,7 @@ sim('IsraelGrid')
 `grid_model_set` מעדכן את `GP` ומריץ מחדש את ה-Load Flow. אפשר גם לערוך את `GP` ידנית ב-Model Explorer
 (‏Ctrl+H ← המודל ← Model Workspace). רשימת השדות: `help grid_params`.
 
-#### ב. מודל דינמיקת תדר ב-Simulink – `IsraelGridFrequency.slx`
+##### ב. מודל דינמיקת תדר ב-Simulink – `build_frequency_model`
 ```matlab
 build_frequency_model                % פרמטרים מחושבים מהרשת: 2025, שעת שיא
 FP = freq_params(net30, R30, 3, 13); % או: 2030, צהרי אביב (אינרציה נמוכה)

@@ -63,6 +63,19 @@ for k = 1:nl
         GP.R_ohm_km(k) = b.r*zb/Lk; GP.L_H_km(k) = b.x*zb/Lk/w; GP.C_F_km(k) = max(b.b/zb/Lk/w, 1e-12);
     end
 end
+GP.from = bus_idx(net, {net.branch.from})';
+GP.to = bus_idx(net, {net.branch.to})';
+GP.is_trafo = strcmp({net.branch.kind}, 'trafo')';
+GP.in_service = [net.branch.inservice]';
 GP.trip_s = 1e6*ones(nl,1);
+% buses that get a Three-Phase Source block: thermal, renewables, storage, slack
+GP.has_src = false(nb,1);
+g = net.gen([net.gen.inservice]);
+if ~isempty(g), GP.has_src(bus_idx(net, {g.bus})) = true; end
+st = net.stor([net.stor.inservice]);
+if ~isempty(st), GP.has_src(bus_idx(net, {st.bus})) = true; end
+hv = net.hvdc([net.hvdc.inservice]);
+if ~isempty(hv), GP.has_src(bus_idx(net, [{hv.from} {hv.to}])) = true; end
+GP.has_src(bus_idx(net, net.slack)) = true;
 GP.stop_s = 1;
 end

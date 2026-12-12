@@ -1,0 +1,6398 @@
+Model {
+  Name			"IsraelGrid"
+  PreLoadFcn		"try, IsraelGrid_params; catch e, warning('IsraelGrid:params', 'Parameters not loaded - run setup_powergrid first (%s)', e.message); end"
+  InitFcn		"IsraelGrid_params"
+  PostLoadFcn		"try, set_param(bdroot, 'StopTime', num2str(GP.stop_s)); set_param(bdroot, 'Dirty', 'off'); catch, end"
+  System {
+    Name		"IsraelGrid"
+    Location		[50, 50, 1400, 900]
+    ZoomFactor		"100"
+    Block {
+      BlockType		Reference
+      Name		"powergui"
+      Position		[20, 20, 120, 60]
+      SourceBlock		"powerlib/powergui"
+      SimulationMode		"Phasor"
+      frequency		"50"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HAD400"
+      Position		[1081, 1460, 1111, 1510]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HAD400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HAD400"
+      Position		[1126, 1515, 1156, 1545]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(1)*GP.kv(1)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(1)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(1),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(1)*GP.V_pu(1)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HAD400"
+      Position		[1016, 1515, 1046, 1555]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(1)*GP.kv(1)*1e3"
+      PhaseAngle		"GP.Esrc_deg(1)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(1)*1e6"
+      BaseVoltage		"GP.kv(1)*1e3"
+      XRratio		"GP.XR(1)"
+      BusType		"swing"
+      Pref		"GP.Psrc_MW(1)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HAG400"
+      Position		[1393, 1191, 1423, 1241]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HAG400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HAG400"
+      Position		[1438, 1246, 1468, 1276]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(2)*GP.kv(2)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(2)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(2),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(2)*GP.V_pu(2)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HAG400"
+      Position		[1328, 1246, 1358, 1286]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(2)*GP.kv(2)*1e3"
+      PhaseAngle		"GP.Esrc_deg(2)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(2)*1e6"
+      BaseVoltage		"GP.kv(2)*1e3"
+      XRratio		"GP.XR(2)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(2)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_TAV400"
+      Position		[1841, 1127, 1871, 1177]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_TAV400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_TAV400"
+      Position		[1886, 1182, 1916, 1212]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(3)*GP.kv(3)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(3)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(3),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(3)*GP.V_pu(3)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_TAV400"
+      Position		[1776, 1182, 1806, 1222]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(3)*GP.kv(3)*1e3"
+      PhaseAngle		"GP.Esrc_deg(3)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(3)*1e6"
+      BaseVoltage		"GP.kv(3)*1e3"
+      XRratio		"GP.XR(3)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(3)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_KES400"
+      Position		[1201, 2039, 1231, 2089]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_KES400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_GEZ400"
+      Position		[1137, 2407, 1167, 2457]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_GEZ400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_GEZ400"
+      Position		[1182, 2462, 1212, 2492]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(5)*GP.kv(5)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(5)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(5),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(5)*GP.V_pu(5)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_GEZ400"
+      Position		[1072, 2462, 1102, 2502]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(5)*GP.kv(5)*1e3"
+      PhaseAngle		"GP.Esrc_deg(5)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(5)*1e6"
+      BaseVoltage		"GP.kv(5)*1e3"
+      XRratio		"GP.XR(5)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(5)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_ASD400"
+      Position		[713, 2487, 743, 2537]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_ASD400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_ASD400"
+      Position		[758, 2542, 788, 2572]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(6)*GP.kv(6)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(6)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(6),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(6)*GP.V_pu(6)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_ASD400"
+      Position		[648, 2542, 678, 2582]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(6)*GP.kv(6)*1e3"
+      PhaseAngle		"GP.Esrc_deg(6)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(6)*1e6"
+      BaseVoltage		"GP.kv(6)*1e3"
+      XRratio		"GP.XR(6)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(6)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_RUT400"
+      Position		[529, 2815, 559, 2865]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_RUT400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_RUT400"
+      Position		[574, 2870, 604, 2900]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(7)*GP.kv(7)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(7)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(7),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(7)*GP.V_pu(7)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_RUT400"
+      Position		[464, 2870, 494, 2910]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(7)*GP.kv(7)*1e3"
+      PhaseAngle		"GP.Esrc_deg(7)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(7)*1e6"
+      BaseVoltage		"GP.kv(7)*1e3"
+      XRratio		"GP.XR(7)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(7)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_TZF400"
+      Position		[897, 2839, 927, 2889]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_TZF400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_TZF400"
+      Position		[942, 2894, 972, 2924]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(8)*GP.kv(8)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(8)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(8),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(8)*GP.V_pu(8)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_TZF400"
+      Position		[832, 2894, 862, 2934]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(8)*GP.kv(8)*1e3"
+      PhaseAngle		"GP.Esrc_deg(8)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(8)*1e6"
+      BaseVoltage		"GP.kv(8)*1e3"
+      XRratio		"GP.XR(8)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(8)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_RHV400"
+      Position		[945, 3591, 975, 3641]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_RHV400"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_RHV400"
+      Position		[990, 3646, 1020, 3676]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(9)*GP.kv(9)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(9)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(9),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(9)*GP.V_pu(9)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_RHV400"
+      Position		[880, 3646, 910, 3686]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(9)*GP.kv(9)*1e3"
+      PhaseAngle		"GP.Esrc_deg(9)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(9)*1e6"
+      BaseVoltage		"GP.kv(9)*1e3"
+      XRratio		"GP.XR(9)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(9)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HAD161"
+      Position		[1105, 1476, 1135, 1526]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HAD161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HAD161"
+      Position		[1150, 1531, 1180, 1561]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(10)*GP.kv(10)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(10)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(10),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(10)*GP.V_pu(10)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HAD161"
+      Position		[1040, 1531, 1070, 1571]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(10)*GP.kv(10)*1e3"
+      PhaseAngle		"GP.Esrc_deg(10)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(10)*1e6"
+      BaseVoltage		"GP.kv(10)*1e3"
+      XRratio		"GP.XR(10)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(10)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HAG161"
+      Position		[1409, 1175, 1439, 1225]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HAG161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HAG161"
+      Position		[1454, 1230, 1484, 1260]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(11)*GP.kv(11)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(11)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(11),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(11)*GP.V_pu(11)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HAG161"
+      Position		[1344, 1230, 1374, 1270]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(11)*GP.kv(11)*1e3"
+      PhaseAngle		"GP.Esrc_deg(11)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(11)*1e6"
+      BaseVoltage		"GP.kv(11)*1e3"
+      XRratio		"GP.XR(11)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(11)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_TAV161"
+      Position		[1809, 1111, 1839, 1161]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_TAV161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_TAV161"
+      Position		[1854, 1166, 1884, 1196]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(12)*GP.kv(12)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(12)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(12),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(12)*GP.V_pu(12)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_TAV161"
+      Position		[1744, 1166, 1774, 1206]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(12)*GP.kv(12)*1e3"
+      PhaseAngle		"GP.Esrc_deg(12)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(12)*1e6"
+      BaseVoltage		"GP.kv(12)*1e3"
+      XRratio		"GP.XR(12)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(12)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HAIFA"
+      Position		[1297, 935, 1327, 985]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HAIFA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HAIFA"
+      Position		[1342, 990, 1372, 1020]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(13)*GP.kv(13)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(13)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(13),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(13)*GP.V_pu(13)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HAIFA"
+      Position		[1232, 990, 1262, 1030]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(13)*GP.kv(13)*1e3"
+      PhaseAngle		"GP.Esrc_deg(13)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(13)*1e6"
+      BaseVoltage		"GP.kv(13)*1e3"
+      XRratio		"GP.XR(13)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(13)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_GALIL"
+      Position		[1745, 743, 1775, 793]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_GALIL"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_GALIL"
+      Position		[1790, 798, 1820, 828]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(14)*GP.kv(14)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(14)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(14),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(14)*GP.V_pu(14)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_GALIL"
+      Position		[1680, 798, 1710, 838]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(14)*GP.kv(14)*1e3"
+      PhaseAngle		"GP.Esrc_deg(14)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(14)*1e6"
+      BaseVoltage		"GP.kv(14)*1e3"
+      XRratio		"GP.XR(14)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(14)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_GOLAN"
+      Position		[2353, 615, 2383, 665]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_GOLAN"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_GOLAN"
+      Position		[2398, 670, 2428, 700]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(15)*GP.kv(15)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(15)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(15),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(15)*GP.V_pu(15)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_GOLAN"
+      Position		[2288, 670, 2318, 710]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(15)*GP.kv(15)*1e3"
+      PhaseAngle		"GP.Esrc_deg(15)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(15)*1e6"
+      BaseVoltage		"GP.kv(15)*1e3"
+      XRratio		"GP.XR(15)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(15)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_KOKHAV"
+      Position		[2097, 1271, 2127, 1321]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_KOKHAV"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_KOKHAV"
+      Position		[2142, 1326, 2172, 1356]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(16)*GP.kv(16)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(16)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(16),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(16)*GP.V_pu(16)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_KOKHAV"
+      Position		[2032, 1326, 2062, 1366]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(16)*GP.kv(16)*1e3"
+      PhaseAngle		"GP.Esrc_deg(16)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(16)*1e6"
+      BaseVoltage		"GP.kv(16)*1e3"
+      XRratio		"GP.XR(16)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(16)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_AFULA"
+      Position		[1745, 1287, 1775, 1337]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_AFULA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_AFULA"
+      Position		[1790, 1342, 1820, 1372]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(17)*GP.kv(17)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(17)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(17),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(17)*GP.V_pu(17)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_AFULA"
+      Position		[1680, 1342, 1710, 1382]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(17)*GP.kv(17)*1e3"
+      PhaseAngle		"GP.Esrc_deg(17)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(17)*1e6"
+      BaseVoltage		"GP.kv(17)*1e3"
+      XRratio		"GP.XR(17)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(17)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_NETANYA"
+      Position		[1057, 1703, 1087, 1753]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_NETANYA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_NETANYA"
+      Position		[1102, 1758, 1132, 1788]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(18)*GP.kv(18)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(18)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(18),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(18)*GP.V_pu(18)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HERZLIYA"
+      Position		[993, 1951, 1023, 2001]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HERZLIYA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HERZLIYA"
+      Position		[1038, 2006, 1068, 2036]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(19)*GP.kv(19)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(19)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(19),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(19)*GP.V_pu(19)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_TLV"
+      Position		[929, 2055, 959, 2105]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_TLV"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_TLV"
+      Position		[974, 2110, 1004, 2140]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(20)*GP.kv(20)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(20)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(20),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(20)*GP.V_pu(20)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_TLV"
+      Position		[864, 2110, 894, 2150]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(20)*GP.kv(20)*1e3"
+      PhaseAngle		"GP.Esrc_deg(20)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(20)*1e6"
+      BaseVoltage		"GP.kv(20)*1e3"
+      XRratio		"GP.XR(20)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(20)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_PETAH"
+      Position		[1073, 2071, 1103, 2121]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_PETAH"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_PETAH"
+      Position		[1118, 2126, 1148, 2156]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(21)*GP.kv(21)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(21)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(21),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(21)*GP.V_pu(21)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_PETAH"
+      Position		[1008, 2126, 1038, 2166]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(21)*GP.kv(21)*1e3"
+      PhaseAngle		"GP.Esrc_deg(21)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(21)*1e6"
+      BaseVoltage		"GP.kv(21)*1e3"
+      XRratio		"GP.XR(21)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(21)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_HOLON"
+      Position		[913, 2215, 943, 2265]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_HOLON"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_HOLON"
+      Position		[958, 2270, 988, 2300]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(22)*GP.kv(22)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(22)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(22),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(22)*GP.V_pu(22)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_HOLON"
+      Position		[848, 2270, 878, 2310]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(22)*GP.kv(22)*1e3"
+      PhaseAngle		"GP.Esrc_deg(22)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(22)*1e6"
+      BaseVoltage		"GP.kv(22)*1e3"
+      XRratio		"GP.XR(22)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(22)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_KES161"
+      Position		[1185, 2055, 1215, 2105]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_KES161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_KES161"
+      Position		[1230, 2110, 1260, 2140]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(23)*GP.kv(23)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(23)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(23),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(23)*GP.V_pu(23)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_KES161"
+      Position		[1120, 2110, 1150, 2150]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(23)*GP.kv(23)*1e3"
+      PhaseAngle		"GP.Esrc_deg(23)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(23)*1e6"
+      BaseVoltage		"GP.kv(23)*1e3"
+      XRratio		"GP.XR(23)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(23)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_GEZ161"
+      Position		[1105, 2375, 1135, 2425]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_GEZ161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_GEZ161"
+      Position		[1150, 2430, 1180, 2460]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(24)*GP.kv(24)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(24)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(24),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(24)*GP.V_pu(24)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_GEZ161"
+      Position		[1040, 2430, 1070, 2470]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(24)*GP.kv(24)*1e3"
+      PhaseAngle		"GP.Esrc_deg(24)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(24)*1e6"
+      BaseVoltage		"GP.kv(24)*1e3"
+      XRratio		"GP.XR(24)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(24)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_MODIIN"
+      Position		[1281, 2375, 1311, 2425]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_MODIIN"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_MODIIN"
+      Position		[1326, 2430, 1356, 2460]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(25)*GP.kv(25)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(25)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(25),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(25)*GP.V_pu(25)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_JERUSALEM"
+      Position		[1585, 2567, 1615, 2617]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_JERUSALEM"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_JERUSALEM"
+      Position		[1630, 2622, 1660, 2652]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(26)*GP.kv(26)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(26)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(26),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(26)*GP.V_pu(26)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_BSHEMESH"
+      Position		[1249, 2615, 1279, 2665]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_BSHEMESH"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_BSHEMESH"
+      Position		[1294, 2670, 1324, 2700]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(27)*GP.kv(27)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(27)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(27),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(27)*GP.V_pu(27)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_SHOMRON"
+      Position		[1553, 2055, 1583, 2105]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_SHOMRON"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_SHOMRON"
+      Position		[1598, 2110, 1628, 2140]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(28)*GP.kv(28)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(28)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(28),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(28)*GP.V_pu(28)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_JUDEA"
+      Position		[1425, 2967, 1455, 3017]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_JUDEA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_JUDEA"
+      Position		[1470, 3022, 1500, 3052]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(29)*GP.kv(29)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(29)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(29),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(29)*GP.V_pu(29)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_JUDEA"
+      Position		[1360, 3022, 1390, 3062]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(29)*GP.kv(29)*1e3"
+      PhaseAngle		"GP.Esrc_deg(29)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(29)*1e6"
+      BaseVoltage		"GP.kv(29)*1e3"
+      XRratio		"GP.XR(29)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(29)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_REHOVOT"
+      Position		[961, 2391, 991, 2441]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_REHOVOT"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_REHOVOT"
+      Position		[1006, 2446, 1036, 2476]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(30)*GP.kv(30)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(30)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(30),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(30)*GP.V_pu(30)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_REHOVOT"
+      Position		[896, 2446, 926, 2486]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(30)*GP.kv(30)*1e3"
+      PhaseAngle		"GP.Esrc_deg(30)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(30)*1e6"
+      BaseVoltage		"GP.kv(30)*1e3"
+      XRratio		"GP.XR(30)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(30)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_ASD161"
+      Position		[705, 2535, 735, 2585]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_ASD161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_ASD161"
+      Position		[750, 2590, 780, 2620]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(31)*GP.kv(31)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(31)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(31),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(31)*GP.V_pu(31)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_RUT161"
+      Position		[577, 2759, 607, 2809]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_RUT161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_RUT161"
+      Position		[622, 2814, 652, 2844]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(32)*GP.kv(32)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(32)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(32),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(32)*GP.V_pu(32)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_TZF161"
+      Position		[881, 2839, 911, 2889]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_TZF161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_TZF161"
+      Position		[926, 2894, 956, 2924]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(33)*GP.kv(33)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(33)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(33),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(33)*GP.V_pu(33)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_TZF161"
+      Position		[816, 2894, 846, 2934]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(33)*GP.kv(33)*1e3"
+      PhaseAngle		"GP.Esrc_deg(33)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(33)*1e6"
+      BaseVoltage		"GP.kv(33)*1e3"
+      XRratio		"GP.XR(33)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(33)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_SDEROT"
+      Position		[625, 3095, 655, 3145]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_SDEROT"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_SDEROT"
+      Position		[670, 3150, 700, 3180]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(34)*GP.kv(34)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(34)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(34),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(34)*GP.V_pu(34)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_SDEROT"
+      Position		[560, 3150, 590, 3190]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(34)*GP.kv(34)*1e3"
+      PhaseAngle		"GP.Esrc_deg(34)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(34)*1e6"
+      BaseVoltage		"GP.kv(34)*1e3"
+      XRratio		"GP.XR(34)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(34)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_BEERSHEVA"
+      Position		[929, 3415, 959, 3465]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_BEERSHEVA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_BEERSHEVA"
+      Position		[974, 3470, 1004, 3500]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(35)*GP.kv(35)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(35)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(35),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(35)*GP.V_pu(35)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_BEERSHEVA"
+      Position		[864, 3470, 894, 3510]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(35)*GP.kv(35)*1e3"
+      PhaseAngle		"GP.Esrc_deg(35)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(35)*1e6"
+      BaseVoltage		"GP.kv(35)*1e3"
+      XRratio		"GP.XR(35)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(35)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_RHV161"
+      Position		[961, 3607, 991, 3657]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_RHV161"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_RHV161"
+      Position		[1006, 3662, 1036, 3692]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(36)*GP.kv(36)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(36)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(36),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(36)*GP.V_pu(36)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_RHV161"
+      Position		[896, 3662, 926, 3702]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(36)*GP.kv(36)*1e3"
+      PhaseAngle		"GP.Esrc_deg(36)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(36)*1e6"
+      BaseVoltage		"GP.kv(36)*1e3"
+      XRratio		"GP.XR(36)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(36)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_ROTEM"
+      Position		[1505, 3719, 1535, 3769]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_ROTEM"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_ROTEM"
+      Position		[1550, 3774, 1580, 3804]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(37)*GP.kv(37)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(37)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(37),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(37)*GP.V_pu(37)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_ROTEM"
+      Position		[1440, 3774, 1470, 3814]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(37)*GP.kv(37)*1e3"
+      PhaseAngle		"GP.Esrc_deg(37)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(37)*1e6"
+      BaseVoltage		"GP.kv(37)*1e3"
+      XRratio		"GP.XR(37)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(37)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_ASHALIM"
+      Position		[785, 3879, 815, 3929]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_ASHALIM"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_ASHALIM"
+      Position		[830, 3934, 860, 3964]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(38)*GP.kv(38)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(38)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(38),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(38)*GP.V_pu(38)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_ASHALIM"
+      Position		[720, 3934, 750, 3974]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(38)*GP.kv(38)*1e3"
+      PhaseAngle		"GP.Esrc_deg(38)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(38)*1e6"
+      BaseVoltage		"GP.kv(38)*1e3"
+      XRratio		"GP.XR(38)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(38)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_ARAVA"
+      Position		[1537, 4615, 1567, 4665]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_ARAVA"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_ARAVA"
+      Position		[1582, 4670, 1612, 4700]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(39)*GP.kv(39)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(39)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(39),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(39)*GP.V_pu(39)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_ARAVA"
+      Position		[1472, 4670, 1502, 4710]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(39)*GP.kv(39)*1e3"
+      PhaseAngle		"GP.Esrc_deg(39)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(39)*1e6"
+      BaseVoltage		"GP.kv(39)*1e3"
+      XRratio		"GP.XR(39)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(39)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"V_EILAT"
+      Position		[1185, 6119, 1215, 6169]
+      SourceBlock		"powerlib/Measurements/Three-Phase V-I Measurement"
+      VoltageMeasurement		"phase-to-ground"
+      CurrentMeasurement		"no"
+      SetLabelV		"on"
+      LabelV		"V_EILAT"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Load_EILAT"
+      Position		[1230, 6174, 1260, 6204]
+      SourceBlock		"powerlib/Elements/Three-Phase Series RLC Load"
+      Configuration		"Y (grounded)"
+      NominalVoltage		"GP.V_pu(40)*GP.kv(40)*1e3"
+      NominalFrequency		"GP.f0"
+      ActivePower		"GP.Pload_eff_MW(40)*1e6"
+      InductivePower		"max(GP.Qload_MVAr(40),0.1)*1e6"
+      CapacitivePower		"GP.shunt_MVAr(40)*GP.V_pu(40)^2*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"Src_EILAT"
+      Position		[1120, 6174, 1150, 6214]
+      SourceBlock		"powerlib/Electrical Sources/Three-Phase Source"
+      InternalConnection		"Yg"
+      Voltage		"GP.Esrc_pu(40)*GP.kv(40)*1e3"
+      PhaseAngle		"GP.Esrc_deg(40)"
+      Frequency		"GP.f0"
+      SpecifyImpedance		"on"
+      ShortCircuitLevel		"GP.Ssc_MVA(40)*1e6"
+      BaseVoltage		"GP.kv(40)*1e3"
+      XRratio		"GP.XR(40)"
+      BusType		"PV"
+      Pref		"GP.Psrc_MW(40)*1e6"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD400-HAG400"
+      Position		[1232, 1338, 1272, 1362]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(1)"
+      Inductances		"[1 3]*GP.L_H_km(1)"
+      Capacitances		"[1 0.6]*GP.C_F_km(1)"
+      Length		"GP.len_km(1)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD400-HAG400_CB"
+      Position		[1182, 1338, 1207, 1362]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(1)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAG400-TAV400"
+      Position		[1612, 1172, 1652, 1196]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(2)"
+      Inductances		"[1 3]*GP.L_H_km(2)"
+      Capacitances		"[1 0.6]*GP.C_F_km(2)"
+      Length		"GP.len_km(2)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAG400-TAV400_CB"
+      Position		[1562, 1172, 1587, 1196]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(2)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD400-KES400"
+      Position		[1136, 1762, 1176, 1786]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(3)"
+      Inductances		"[1 3]*GP.L_H_km(3)"
+      Capacitances		"[1 0.6]*GP.C_F_km(3)"
+      Length		"GP.len_km(3)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD400-KES400_CB"
+      Position		[1086, 1762, 1111, 1786]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(3)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TAV400-KES400"
+      Position		[1516, 1596, 1556, 1620]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(4)"
+      Inductances		"[1 3]*GP.L_H_km(4)"
+      Capacitances		"[1 0.6]*GP.C_F_km(4)"
+      Length		"GP.len_km(4)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TAV400-KES400_CB"
+      Position		[1466, 1596, 1491, 1620]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(4)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KES400-GEZ400"
+      Position		[1164, 2236, 1204, 2260]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(5)"
+      Inductances		"[1 3]*GP.L_H_km(5)"
+      Capacitances		"[1 0.6]*GP.C_F_km(5)"
+      Length		"GP.len_km(5)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KES400-GEZ400_CB"
+      Position		[1114, 2236, 1139, 2260]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(5)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ400-ASD400"
+      Position		[920, 2460, 960, 2484]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(6)"
+      Inductances		"[1 3]*GP.L_H_km(6)"
+      Capacitances		"[1 0.6]*GP.C_F_km(6)"
+      Length		"GP.len_km(6)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ400-ASD400_CB"
+      Position		[870, 2460, 895, 2484]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(6)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ASD400-RUT400"
+      Position		[616, 2664, 656, 2688]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(7)"
+      Inductances		"[1 3]*GP.L_H_km(7)"
+      Capacitances		"[1 0.6]*GP.C_F_km(7)"
+      Length		"GP.len_km(7)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ASD400-RUT400_CB"
+      Position		[566, 2664, 591, 2688]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(7)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT400-TZF400"
+      Position		[708, 2840, 748, 2864]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(8)"
+      Inductances		"[1 3]*GP.L_H_km(8)"
+      Capacitances		"[1 0.6]*GP.C_F_km(8)"
+      Length		"GP.len_km(8)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT400-TZF400_CB"
+      Position		[658, 2840, 683, 2864]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(8)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ400-TZF400"
+      Position		[1012, 2636, 1052, 2660]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(9)"
+      Inductances		"[1 3]*GP.L_H_km(9)"
+      Capacitances		"[1 0.6]*GP.C_F_km(9)"
+      Length		"GP.len_km(9)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ400-TZF400_CB"
+      Position		[962, 2636, 987, 2660]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(9)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF400-RHV400"
+      Position		[916, 3228, 956, 3252]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(10)"
+      Inductances		"[1 3]*GP.L_H_km(10)"
+      Capacitances		"[1 0.6]*GP.C_F_km(10)"
+      Length		"GP.len_km(10)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF400-RHV400_CB"
+      Position		[866, 3228, 891, 3252]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(10)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-HAG161"
+      Position		[1348, 1068, 1388, 1092]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(11)"
+      Inductances		"[1 3]*GP.L_H_km(11)"
+      Capacitances		"[1 0.6]*GP.C_F_km(11)"
+      Length		"GP.len_km(11)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-HAG161_CB"
+      Position		[1298, 1068, 1323, 1092]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(11)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-GALIL"
+      Position		[1516, 852, 1556, 876]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(12)"
+      Inductances		"[1 3]*GP.L_H_km(12)"
+      Capacitances		"[1 0.6]*GP.C_F_km(12)"
+      Length		"GP.len_km(12)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-GALIL_CB"
+      Position		[1466, 852, 1491, 876]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(12)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-HAD161"
+      Position		[1196, 1218, 1236, 1242]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(13)"
+      Inductances		"[1 3]*GP.L_H_km(13)"
+      Capacitances		"[1 0.6]*GP.C_F_km(13)"
+      Length		"GP.len_km(13)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAIFA-HAD161_CB"
+      Position		[1146, 1218, 1171, 1242]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(13)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GALIL-GOLAN"
+      Position		[2044, 692, 2084, 716]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(14)"
+      Inductances		"[1 3]*GP.L_H_km(14)"
+      Capacitances		"[1 0.6]*GP.C_F_km(14)"
+      Length		"GP.len_km(14)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GALIL-GOLAN_CB"
+      Position		[1994, 692, 2019, 716]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(14)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GALIL-TAV161"
+      Position		[1772, 940, 1812, 964]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(15)"
+      Inductances		"[1 3]*GP.L_H_km(15)"
+      Capacitances		"[1 0.6]*GP.C_F_km(15)"
+      Length		"GP.len_km(15)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GALIL-TAV161_CB"
+      Position		[1722, 940, 1747, 964]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(15)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GOLAN-KOKHAV"
+      Position		[2220, 956, 2260, 980]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(16)"
+      Inductances		"[1 3]*GP.L_H_km(16)"
+      Capacitances		"[1 0.6]*GP.C_F_km(16)"
+      Length		"GP.len_km(16)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GOLAN-KOKHAV_CB"
+      Position		[2170, 956, 2195, 980]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(16)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KOKHAV-AFULA"
+      Position		[1916, 1292, 1956, 1316]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(17)"
+      Inductances		"[1 3]*GP.L_H_km(17)"
+      Capacitances		"[1 0.6]*GP.C_F_km(17)"
+      Length		"GP.len_km(17)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KOKHAV-AFULA_CB"
+      Position		[1866, 1292, 1891, 1316]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(17)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"AFULA-TAV161"
+      Position		[1772, 1212, 1812, 1236]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(18)"
+      Inductances		"[1 3]*GP.L_H_km(18)"
+      Capacitances		"[1 0.6]*GP.C_F_km(18)"
+      Length		"GP.len_km(18)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"AFULA-TAV161_CB"
+      Position		[1722, 1212, 1747, 1236]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(18)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"AFULA-HAG161"
+      Position		[1572, 1244, 1612, 1268]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(19)"
+      Inductances		"[1 3]*GP.L_H_km(19)"
+      Capacitances		"[1 0.6]*GP.C_F_km(19)"
+      Length		"GP.len_km(19)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"AFULA-HAG161_CB"
+      Position		[1522, 1244, 1547, 1268]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(19)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAG161-HAD161"
+      Position		[1252, 1338, 1292, 1362]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(20)"
+      Inductances		"[1 3]*GP.L_H_km(20)"
+      Capacitances		"[1 0.6]*GP.C_F_km(20)"
+      Length		"GP.len_km(20)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAG161-HAD161_CB"
+      Position		[1202, 1338, 1227, 1362]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(20)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD161-NETANYA"
+      Position		[1076, 1602, 1116, 1626]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(21)"
+      Inductances		"[1 3]*GP.L_H_km(21)"
+      Capacitances		"[1 0.6]*GP.C_F_km(21)"
+      Length		"GP.len_km(21)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HAD161-NETANYA_CB"
+      Position		[1026, 1602, 1051, 1626]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(21)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"NETANYA-HERZLIYA"
+      Position		[1020, 1840, 1060, 1864]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(22)"
+      Inductances		"[1 3]*GP.L_H_km(22)"
+      Capacitances		"[1 0.6]*GP.C_F_km(22)"
+      Length		"GP.len_km(22)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"NETANYA-HERZLIYA_CB"
+      Position		[970, 1840, 995, 1864]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(22)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HERZLIYA-TLV"
+      Position		[956, 2016, 996, 2040]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(23)"
+      Inductances		"[1 3]*GP.L_H_km(23)"
+      Capacitances		"[1 0.6]*GP.C_F_km(23)"
+      Length		"GP.len_km(23)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HERZLIYA-TLV_CB"
+      Position		[906, 2016, 931, 2040]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(23)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HERZLIYA-KES161"
+      Position		[1084, 2016, 1124, 2040]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(24)"
+      Inductances		"[1 3]*GP.L_H_km(24)"
+      Capacitances		"[1 0.6]*GP.C_F_km(24)"
+      Length		"GP.len_km(24)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HERZLIYA-KES161_CB"
+      Position		[1034, 2016, 1059, 2040]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(24)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TLV-PETAH"
+      Position		[996, 2076, 1036, 2100]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(25)"
+      Inductances		"[1 3]*GP.L_H_km(25)"
+      Capacitances		"[1 0.6]*GP.C_F_km(25)"
+      Length		"GP.len_km(25)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TLV-PETAH_CB"
+      Position		[946, 2076, 971, 2100]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(25)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TLV-HOLON"
+      Position		[916, 2148, 956, 2172]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(26)"
+      Inductances		"[1 3]*GP.L_H_km(26)"
+      Capacitances		"[1 0.6]*GP.C_F_km(26)"
+      Length		"GP.len_km(26)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TLV-HOLON_CB"
+      Position		[866, 2148, 891, 2172]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(26)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"PETAH-KES161"
+      Position		[1124, 2076, 1164, 2100]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(27)"
+      Inductances		"[1 3]*GP.L_H_km(27)"
+      Capacitances		"[1 0.6]*GP.C_F_km(27)"
+      Length		"GP.len_km(27)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"PETAH-KES161_CB"
+      Position		[1074, 2076, 1099, 2100]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(27)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"PETAH-GEZ161"
+      Position		[1084, 2236, 1124, 2260]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(28)"
+      Inductances		"[1 3]*GP.L_H_km(28)"
+      Capacitances		"[1 0.6]*GP.C_F_km(28)"
+      Length		"GP.len_km(28)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"PETAH-GEZ161_CB"
+      Position		[1034, 2236, 1059, 2260]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(28)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HOLON-REHOVOT"
+      Position		[932, 2316, 972, 2340]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(29)"
+      Inductances		"[1 3]*GP.L_H_km(29)"
+      Capacitances		"[1 0.6]*GP.C_F_km(29)"
+      Length		"GP.len_km(29)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HOLON-REHOVOT_CB"
+      Position		[882, 2316, 907, 2340]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(29)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HOLON-GEZ161"
+      Position		[1004, 2308, 1044, 2332]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(30)"
+      Inductances		"[1 3]*GP.L_H_km(30)"
+      Capacitances		"[1 0.6]*GP.C_F_km(30)"
+      Length		"GP.len_km(30)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"HOLON-GEZ161_CB"
+      Position		[954, 2308, 979, 2332]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(30)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KES161-SHOMRON"
+      Position		[1364, 2068, 1404, 2092]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(31)"
+      Inductances		"[1 3]*GP.L_H_km(31)"
+      Capacitances		"[1 0.6]*GP.C_F_km(31)"
+      Length		"GP.len_km(31)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"KES161-SHOMRON_CB"
+      Position		[1314, 2068, 1339, 2092]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(31)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ161-MODIIN"
+      Position		[1188, 2388, 1228, 2412]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(32)"
+      Inductances		"[1 3]*GP.L_H_km(32)"
+      Capacitances		"[1 0.6]*GP.C_F_km(32)"
+      Length		"GP.len_km(32)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ161-MODIIN_CB"
+      Position		[1138, 2388, 1163, 2412]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(32)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"MODIIN-JERUSALEM"
+      Position		[1428, 2484, 1468, 2508]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(33)"
+      Inductances		"[1 3]*GP.L_H_km(33)"
+      Capacitances		"[1 0.6]*GP.C_F_km(33)"
+      Length		"GP.len_km(33)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"MODIIN-JERUSALEM_CB"
+      Position		[1378, 2484, 1403, 2508]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(33)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ161-BSHEMESH"
+      Position		[1172, 2508, 1212, 2532]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(34)"
+      Inductances		"[1 3]*GP.L_H_km(34)"
+      Capacitances		"[1 0.6]*GP.C_F_km(34)"
+      Length		"GP.len_km(34)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"GEZ161-BSHEMESH_CB"
+      Position		[1122, 2508, 1147, 2532]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(34)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"BSHEMESH-JERUSALEM"
+      Position		[1412, 2604, 1452, 2628]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(35)"
+      Inductances		"[1 3]*GP.L_H_km(35)"
+      Capacitances		"[1 0.6]*GP.C_F_km(35)"
+      Length		"GP.len_km(35)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"BSHEMESH-JERUSALEM_CB"
+      Position		[1362, 2604, 1387, 2628]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(35)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"JERUSALEM-JUDEA"
+      Position		[1500, 2780, 1540, 2804]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(36)"
+      Inductances		"[1 3]*GP.L_H_km(36)"
+      Capacitances		"[1 0.6]*GP.C_F_km(36)"
+      Length		"GP.len_km(36)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"JERUSALEM-JUDEA_CB"
+      Position		[1450, 2780, 1475, 2804]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(36)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"SHOMRON-JERUSALEM"
+      Position		[1564, 2324, 1604, 2348]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(37)"
+      Inductances		"[1 3]*GP.L_H_km(37)"
+      Capacitances		"[1 0.6]*GP.C_F_km(37)"
+      Length		"GP.len_km(37)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"SHOMRON-JERUSALEM_CB"
+      Position		[1514, 2324, 1539, 2348]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(37)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"REHOVOT-ASD161"
+      Position		[828, 2476, 868, 2500]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(38)"
+      Inductances		"[1 3]*GP.L_H_km(38)"
+      Capacitances		"[1 0.6]*GP.C_F_km(38)"
+      Length		"GP.len_km(38)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"REHOVOT-ASD161_CB"
+      Position		[778, 2476, 803, 2500]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(38)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"REHOVOT-GEZ161"
+      Position		[1028, 2396, 1068, 2420]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(39)"
+      Inductances		"[1 3]*GP.L_H_km(39)"
+      Capacitances		"[1 0.6]*GP.C_F_km(39)"
+      Length		"GP.len_km(39)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"REHOVOT-GEZ161_CB"
+      Position		[978, 2396, 1003, 2420]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(39)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ASD161-RUT161"
+      Position		[636, 2660, 676, 2684]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(40)"
+      Inductances		"[1 3]*GP.L_H_km(40)"
+      Capacitances		"[1 0.6]*GP.C_F_km(40)"
+      Length		"GP.len_km(40)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ASD161-RUT161_CB"
+      Position		[586, 2660, 611, 2684]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(40)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT161-SDEROT"
+      Position		[596, 2940, 636, 2964]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(41)"
+      Inductances		"[1 3]*GP.L_H_km(41)"
+      Capacitances		"[1 0.6]*GP.C_F_km(41)"
+      Length		"GP.len_km(41)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT161-SDEROT_CB"
+      Position		[546, 2940, 571, 2964]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(41)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT161-TZF161"
+      Position		[724, 2812, 764, 2836]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(42)"
+      Inductances		"[1 3]*GP.L_H_km(42)"
+      Capacitances		"[1 0.6]*GP.C_F_km(42)"
+      Length		"GP.len_km(42)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RUT161-TZF161_CB"
+      Position		[674, 2812, 699, 2836]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(42)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF161-BSHEMESH"
+      Position		[1060, 2740, 1100, 2764]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(43)"
+      Inductances		"[1 3]*GP.L_H_km(43)"
+      Capacitances		"[1 0.6]*GP.C_F_km(43)"
+      Length		"GP.len_km(43)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF161-BSHEMESH_CB"
+      Position		[1010, 2740, 1035, 2764]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(43)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF161-BEERSHEVA"
+      Position		[900, 3140, 940, 3164]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(44)"
+      Inductances		"[1 3]*GP.L_H_km(44)"
+      Capacitances		"[1 0.6]*GP.C_F_km(44)"
+      Length		"GP.len_km(44)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"TZF161-BEERSHEVA_CB"
+      Position		[850, 3140, 875, 3164]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(44)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"SDEROT-BEERSHEVA"
+      Position		[772, 3268, 812, 3292]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(45)"
+      Inductances		"[1 3]*GP.L_H_km(45)"
+      Capacitances		"[1 0.6]*GP.C_F_km(45)"
+      Length		"GP.len_km(45)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"SDEROT-BEERSHEVA_CB"
+      Position		[722, 3268, 747, 3292]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(45)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"JUDEA-BEERSHEVA"
+      Position		[1172, 3204, 1212, 3228]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(46)"
+      Inductances		"[1 3]*GP.L_H_km(46)"
+      Capacitances		"[1 0.6]*GP.C_F_km(46)"
+      Length		"GP.len_km(46)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"JUDEA-BEERSHEVA_CB"
+      Position		[1122, 3204, 1147, 3228]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(46)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"BEERSHEVA-RHV161"
+      Position		[940, 3524, 980, 3548]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(47)"
+      Inductances		"[1 3]*GP.L_H_km(47)"
+      Capacitances		"[1 0.6]*GP.C_F_km(47)"
+      Length		"GP.len_km(47)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"BEERSHEVA-RHV161_CB"
+      Position		[890, 3524, 915, 3548]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(47)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RHV161-ROTEM"
+      Position		[1228, 3676, 1268, 3700]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(48)"
+      Inductances		"[1 3]*GP.L_H_km(48)"
+      Capacitances		"[1 0.6]*GP.C_F_km(48)"
+      Length		"GP.len_km(48)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RHV161-ROTEM_CB"
+      Position		[1178, 3676, 1203, 3700]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(48)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RHV161-ASHALIM"
+      Position		[868, 3756, 908, 3780]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(49)"
+      Inductances		"[1 3]*GP.L_H_km(49)"
+      Capacitances		"[1 0.6]*GP.C_F_km(49)"
+      Length		"GP.len_km(49)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"RHV161-ASHALIM_CB"
+      Position		[818, 3756, 843, 3780]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(49)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ROTEM-ARAVA"
+      Position		[1516, 4180, 1556, 4204]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(50)"
+      Inductances		"[1 3]*GP.L_H_km(50)"
+      Capacitances		"[1 0.6]*GP.C_F_km(50)"
+      Length		"GP.len_km(50)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ROTEM-ARAVA_CB"
+      Position		[1466, 4180, 1491, 4204]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(50)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ARAVA-EILAT"
+      Position		[1356, 5380, 1396, 5404]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(51)"
+      Inductances		"[1 3]*GP.L_H_km(51)"
+      Capacitances		"[1 0.6]*GP.C_F_km(51)"
+      Length		"GP.len_km(51)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ARAVA-EILAT_CB"
+      Position		[1306, 5380, 1331, 5404]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(51)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ROTEM-JUDEA"
+      Position		[1460, 3356, 1500, 3380]
+      SourceBlock		"powerlib/Elements/Three-Phase PI Section Line"
+      Frequency		"GP.f0"
+      Resistances		"[1 3]*GP.R_ohm_km(52)"
+      Inductances		"[1 3]*GP.L_H_km(52)"
+      Capacitances		"[1 0.6]*GP.C_F_km(52)"
+      Length		"GP.len_km(52)"
+    }
+    Block {
+      BlockType		Reference
+      Name		"ROTEM-JUDEA_CB"
+      Position		[1410, 3356, 1435, 3380]
+      SourceBlock		"powerlib/Elements/Three-Phase Breaker"
+      InitialState		"closed"
+      SwitchA		on
+      SwitchB		on
+      SwitchC		on
+      External		"off"
+      SwitchTimes		"[GP.trip_s(52)]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-HAD400"
+      Position		[1088, 1473, 1128, 1513]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(53)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(1)*1e3 GP.R_pu(53)/2 GP.X_pu(53)/2]"
+      Winding2		"[GP.kv(10)*1e3 GP.R_pu(53)/2 GP.X_pu(53)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-HAG400"
+      Position		[1396, 1188, 1436, 1228]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(54)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(2)*1e3 GP.R_pu(54)/2 GP.X_pu(54)/2]"
+      Winding2		"[GP.kv(11)*1e3 GP.R_pu(54)/2 GP.X_pu(54)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-TAV400"
+      Position		[1820, 1124, 1860, 1164]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(55)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(3)*1e3 GP.R_pu(55)/2 GP.X_pu(55)/2]"
+      Winding2		"[GP.kv(12)*1e3 GP.R_pu(55)/2 GP.X_pu(55)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-KES400"
+      Position		[1188, 2052, 1228, 2092]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(56)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(4)*1e3 GP.R_pu(56)/2 GP.X_pu(56)/2]"
+      Winding2		"[GP.kv(23)*1e3 GP.R_pu(56)/2 GP.X_pu(56)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-GEZ400"
+      Position		[1116, 2396, 1156, 2436]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(57)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(5)*1e3 GP.R_pu(57)/2 GP.X_pu(57)/2]"
+      Winding2		"[GP.kv(24)*1e3 GP.R_pu(57)/2 GP.X_pu(57)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-ASD400"
+      Position		[704, 2516, 744, 2556]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(58)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(6)*1e3 GP.R_pu(58)/2 GP.X_pu(58)/2]"
+      Winding2		"[GP.kv(31)*1e3 GP.R_pu(58)/2 GP.X_pu(58)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-RUT400"
+      Position		[548, 2792, 588, 2832]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(59)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(7)*1e3 GP.R_pu(59)/2 GP.X_pu(59)/2]"
+      Winding2		"[GP.kv(32)*1e3 GP.R_pu(59)/2 GP.X_pu(59)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-TZF400"
+      Position		[884, 2844, 924, 2884]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(60)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(8)*1e3 GP.R_pu(60)/2 GP.X_pu(60)/2]"
+      Winding2		"[GP.kv(33)*1e3 GP.R_pu(60)/2 GP.X_pu(60)/2]"
+    }
+    Block {
+      BlockType		Reference
+      Name		"T-RHV400"
+      Position		[948, 3604, 988, 3644]
+      SourceBlock		"powerlib/Elements/Three-Phase Transformer\n(Two Windings)"
+      NominalPower		"[GP.Sn_MVA(61)*1e6 GP.f0]"
+      Winding1Connection		"Yg"
+      Winding2Connection		"Yg"
+      Winding1		"[GP.kv(9)*1e3 GP.R_pu(61)/2 GP.X_pu(61)/2]"
+      Winding2		"[GP.kv(36)*1e3 GP.R_pu(61)/2 GP.X_pu(61)/2]"
+    }
+    Line {
+      SrcBlock		"HAD400-HAG400_CB"
+      SrcPort		RConn1
+      DstBlock		"HAD400-HAG400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAD400-HAG400_CB"
+      SrcPort		RConn2
+      DstBlock		"HAD400-HAG400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAD400-HAG400_CB"
+      SrcPort		RConn3
+      DstBlock		"HAD400-HAG400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAG400-TAV400_CB"
+      SrcPort		RConn1
+      DstBlock		"HAG400-TAV400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAG400-TAV400_CB"
+      SrcPort		RConn2
+      DstBlock		"HAG400-TAV400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAG400-TAV400_CB"
+      SrcPort		RConn3
+      DstBlock		"HAG400-TAV400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAD400-KES400_CB"
+      SrcPort		RConn1
+      DstBlock		"HAD400-KES400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAD400-KES400_CB"
+      SrcPort		RConn2
+      DstBlock		"HAD400-KES400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAD400-KES400_CB"
+      SrcPort		RConn3
+      DstBlock		"HAD400-KES400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TAV400-KES400_CB"
+      SrcPort		RConn1
+      DstBlock		"TAV400-KES400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TAV400-KES400_CB"
+      SrcPort		RConn2
+      DstBlock		"TAV400-KES400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TAV400-KES400_CB"
+      SrcPort		RConn3
+      DstBlock		"TAV400-KES400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"KES400-GEZ400_CB"
+      SrcPort		RConn1
+      DstBlock		"KES400-GEZ400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"KES400-GEZ400_CB"
+      SrcPort		RConn2
+      DstBlock		"KES400-GEZ400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"KES400-GEZ400_CB"
+      SrcPort		RConn3
+      DstBlock		"KES400-GEZ400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GEZ400-ASD400_CB"
+      SrcPort		RConn1
+      DstBlock		"GEZ400-ASD400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GEZ400-ASD400_CB"
+      SrcPort		RConn2
+      DstBlock		"GEZ400-ASD400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GEZ400-ASD400_CB"
+      SrcPort		RConn3
+      DstBlock		"GEZ400-ASD400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"ASD400-RUT400_CB"
+      SrcPort		RConn1
+      DstBlock		"ASD400-RUT400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"ASD400-RUT400_CB"
+      SrcPort		RConn2
+      DstBlock		"ASD400-RUT400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"ASD400-RUT400_CB"
+      SrcPort		RConn3
+      DstBlock		"ASD400-RUT400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"RUT400-TZF400_CB"
+      SrcPort		RConn1
+      DstBlock		"RUT400-TZF400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"RUT400-TZF400_CB"
+      SrcPort		RConn2
+      DstBlock		"RUT400-TZF400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"RUT400-TZF400_CB"
+      SrcPort		RConn3
+      DstBlock		"RUT400-TZF400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GEZ400-TZF400_CB"
+      SrcPort		RConn1
+      DstBlock		"GEZ400-TZF400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GEZ400-TZF400_CB"
+      SrcPort		RConn2
+      DstBlock		"GEZ400-TZF400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GEZ400-TZF400_CB"
+      SrcPort		RConn3
+      DstBlock		"GEZ400-TZF400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TZF400-RHV400_CB"
+      SrcPort		RConn1
+      DstBlock		"TZF400-RHV400"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TZF400-RHV400_CB"
+      SrcPort		RConn2
+      DstBlock		"TZF400-RHV400"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TZF400-RHV400_CB"
+      SrcPort		RConn3
+      DstBlock		"TZF400-RHV400"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAIFA-HAG161_CB"
+      SrcPort		RConn1
+      DstBlock		"HAIFA-HAG161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAIFA-HAG161_CB"
+      SrcPort		RConn2
+      DstBlock		"HAIFA-HAG161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAIFA-HAG161_CB"
+      SrcPort		RConn3
+      DstBlock		"HAIFA-HAG161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAIFA-GALIL_CB"
+      SrcPort		RConn1
+      DstBlock		"HAIFA-GALIL"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAIFA-GALIL_CB"
+      SrcPort		RConn2
+      DstBlock		"HAIFA-GALIL"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAIFA-GALIL_CB"
+      SrcPort		RConn3
+      DstBlock		"HAIFA-GALIL"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAIFA-HAD161_CB"
+      SrcPort		RConn1
+      DstBlock		"HAIFA-HAD161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAIFA-HAD161_CB"
+      SrcPort		RConn2
+      DstBlock		"HAIFA-HAD161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAIFA-HAD161_CB"
+      SrcPort		RConn3
+      DstBlock		"HAIFA-HAD161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GALIL-GOLAN_CB"
+      SrcPort		RConn1
+      DstBlock		"GALIL-GOLAN"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GALIL-GOLAN_CB"
+      SrcPort		RConn2
+      DstBlock		"GALIL-GOLAN"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GALIL-GOLAN_CB"
+      SrcPort		RConn3
+      DstBlock		"GALIL-GOLAN"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GALIL-TAV161_CB"
+      SrcPort		RConn1
+      DstBlock		"GALIL-TAV161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GALIL-TAV161_CB"
+      SrcPort		RConn2
+      DstBlock		"GALIL-TAV161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GALIL-TAV161_CB"
+      SrcPort		RConn3
+      DstBlock		"GALIL-TAV161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GOLAN-KOKHAV_CB"
+      SrcPort		RConn1
+      DstBlock		"GOLAN-KOKHAV"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GOLAN-KOKHAV_CB"
+      SrcPort		RConn2
+      DstBlock		"GOLAN-KOKHAV"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GOLAN-KOKHAV_CB"
+      SrcPort		RConn3
+      DstBlock		"GOLAN-KOKHAV"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"KOKHAV-AFULA_CB"
+      SrcPort		RConn1
+      DstBlock		"KOKHAV-AFULA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"KOKHAV-AFULA_CB"
+      SrcPort		RConn2
+      DstBlock		"KOKHAV-AFULA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"KOKHAV-AFULA_CB"
+      SrcPort		RConn3
+      DstBlock		"KOKHAV-AFULA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"AFULA-TAV161_CB"
+      SrcPort		RConn1
+      DstBlock		"AFULA-TAV161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"AFULA-TAV161_CB"
+      SrcPort		RConn2
+      DstBlock		"AFULA-TAV161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"AFULA-TAV161_CB"
+      SrcPort		RConn3
+      DstBlock		"AFULA-TAV161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"AFULA-HAG161_CB"
+      SrcPort		RConn1
+      DstBlock		"AFULA-HAG161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"AFULA-HAG161_CB"
+      SrcPort		RConn2
+      DstBlock		"AFULA-HAG161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"AFULA-HAG161_CB"
+      SrcPort		RConn3
+      DstBlock		"AFULA-HAG161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAG161-HAD161_CB"
+      SrcPort		RConn1
+      DstBlock		"HAG161-HAD161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAG161-HAD161_CB"
+      SrcPort		RConn2
+      DstBlock		"HAG161-HAD161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAG161-HAD161_CB"
+      SrcPort		RConn3
+      DstBlock		"HAG161-HAD161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HAD161-NETANYA_CB"
+      SrcPort		RConn1
+      DstBlock		"HAD161-NETANYA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HAD161-NETANYA_CB"
+      SrcPort		RConn2
+      DstBlock		"HAD161-NETANYA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HAD161-NETANYA_CB"
+      SrcPort		RConn3
+      DstBlock		"HAD161-NETANYA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"NETANYA-HERZLIYA_CB"
+      SrcPort		RConn1
+      DstBlock		"NETANYA-HERZLIYA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"NETANYA-HERZLIYA_CB"
+      SrcPort		RConn2
+      DstBlock		"NETANYA-HERZLIYA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"NETANYA-HERZLIYA_CB"
+      SrcPort		RConn3
+      DstBlock		"NETANYA-HERZLIYA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HERZLIYA-TLV_CB"
+      SrcPort		RConn1
+      DstBlock		"HERZLIYA-TLV"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HERZLIYA-TLV_CB"
+      SrcPort		RConn2
+      DstBlock		"HERZLIYA-TLV"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HERZLIYA-TLV_CB"
+      SrcPort		RConn3
+      DstBlock		"HERZLIYA-TLV"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HERZLIYA-KES161_CB"
+      SrcPort		RConn1
+      DstBlock		"HERZLIYA-KES161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HERZLIYA-KES161_CB"
+      SrcPort		RConn2
+      DstBlock		"HERZLIYA-KES161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HERZLIYA-KES161_CB"
+      SrcPort		RConn3
+      DstBlock		"HERZLIYA-KES161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TLV-PETAH_CB"
+      SrcPort		RConn1
+      DstBlock		"TLV-PETAH"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TLV-PETAH_CB"
+      SrcPort		RConn2
+      DstBlock		"TLV-PETAH"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TLV-PETAH_CB"
+      SrcPort		RConn3
+      DstBlock		"TLV-PETAH"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TLV-HOLON_CB"
+      SrcPort		RConn1
+      DstBlock		"TLV-HOLON"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TLV-HOLON_CB"
+      SrcPort		RConn2
+      DstBlock		"TLV-HOLON"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TLV-HOLON_CB"
+      SrcPort		RConn3
+      DstBlock		"TLV-HOLON"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"PETAH-KES161_CB"
+      SrcPort		RConn1
+      DstBlock		"PETAH-KES161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"PETAH-KES161_CB"
+      SrcPort		RConn2
+      DstBlock		"PETAH-KES161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"PETAH-KES161_CB"
+      SrcPort		RConn3
+      DstBlock		"PETAH-KES161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"PETAH-GEZ161_CB"
+      SrcPort		RConn1
+      DstBlock		"PETAH-GEZ161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"PETAH-GEZ161_CB"
+      SrcPort		RConn2
+      DstBlock		"PETAH-GEZ161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"PETAH-GEZ161_CB"
+      SrcPort		RConn3
+      DstBlock		"PETAH-GEZ161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HOLON-REHOVOT_CB"
+      SrcPort		RConn1
+      DstBlock		"HOLON-REHOVOT"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HOLON-REHOVOT_CB"
+      SrcPort		RConn2
+      DstBlock		"HOLON-REHOVOT"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HOLON-REHOVOT_CB"
+      SrcPort		RConn3
+      DstBlock		"HOLON-REHOVOT"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"HOLON-GEZ161_CB"
+      SrcPort		RConn1
+      DstBlock		"HOLON-GEZ161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"HOLON-GEZ161_CB"
+      SrcPort		RConn2
+      DstBlock		"HOLON-GEZ161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"HOLON-GEZ161_CB"
+      SrcPort		RConn3
+      DstBlock		"HOLON-GEZ161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"KES161-SHOMRON_CB"
+      SrcPort		RConn1
+      DstBlock		"KES161-SHOMRON"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"KES161-SHOMRON_CB"
+      SrcPort		RConn2
+      DstBlock		"KES161-SHOMRON"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"KES161-SHOMRON_CB"
+      SrcPort		RConn3
+      DstBlock		"KES161-SHOMRON"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GEZ161-MODIIN_CB"
+      SrcPort		RConn1
+      DstBlock		"GEZ161-MODIIN"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GEZ161-MODIIN_CB"
+      SrcPort		RConn2
+      DstBlock		"GEZ161-MODIIN"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GEZ161-MODIIN_CB"
+      SrcPort		RConn3
+      DstBlock		"GEZ161-MODIIN"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"MODIIN-JERUSALEM_CB"
+      SrcPort		RConn1
+      DstBlock		"MODIIN-JERUSALEM"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"MODIIN-JERUSALEM_CB"
+      SrcPort		RConn2
+      DstBlock		"MODIIN-JERUSALEM"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"MODIIN-JERUSALEM_CB"
+      SrcPort		RConn3
+      DstBlock		"MODIIN-JERUSALEM"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"GEZ161-BSHEMESH_CB"
+      SrcPort		RConn1
+      DstBlock		"GEZ161-BSHEMESH"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"GEZ161-BSHEMESH_CB"
+      SrcPort		RConn2
+      DstBlock		"GEZ161-BSHEMESH"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"GEZ161-BSHEMESH_CB"
+      SrcPort		RConn3
+      DstBlock		"GEZ161-BSHEMESH"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"BSHEMESH-JERUSALEM_CB"
+      SrcPort		RConn1
+      DstBlock		"BSHEMESH-JERUSALEM"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"BSHEMESH-JERUSALEM_CB"
+      SrcPort		RConn2
+      DstBlock		"BSHEMESH-JERUSALEM"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"BSHEMESH-JERUSALEM_CB"
+      SrcPort		RConn3
+      DstBlock		"BSHEMESH-JERUSALEM"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"JERUSALEM-JUDEA_CB"
+      SrcPort		RConn1
+      DstBlock		"JERUSALEM-JUDEA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"JERUSALEM-JUDEA_CB"
+      SrcPort		RConn2
+      DstBlock		"JERUSALEM-JUDEA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"JERUSALEM-JUDEA_CB"
+      SrcPort		RConn3
+      DstBlock		"JERUSALEM-JUDEA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"SHOMRON-JERUSALEM_CB"
+      SrcPort		RConn1
+      DstBlock		"SHOMRON-JERUSALEM"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"SHOMRON-JERUSALEM_CB"
+      SrcPort		RConn2
+      DstBlock		"SHOMRON-JERUSALEM"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"SHOMRON-JERUSALEM_CB"
+      SrcPort		RConn3
+      DstBlock		"SHOMRON-JERUSALEM"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"REHOVOT-ASD161_CB"
+      SrcPort		RConn1
+      DstBlock		"REHOVOT-ASD161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"REHOVOT-ASD161_CB"
+      SrcPort		RConn2
+      DstBlock		"REHOVOT-ASD161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"REHOVOT-ASD161_CB"
+      SrcPort		RConn3
+      DstBlock		"REHOVOT-ASD161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"REHOVOT-GEZ161_CB"
+      SrcPort		RConn1
+      DstBlock		"REHOVOT-GEZ161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"REHOVOT-GEZ161_CB"
+      SrcPort		RConn2
+      DstBlock		"REHOVOT-GEZ161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"REHOVOT-GEZ161_CB"
+      SrcPort		RConn3
+      DstBlock		"REHOVOT-GEZ161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"ASD161-RUT161_CB"
+      SrcPort		RConn1
+      DstBlock		"ASD161-RUT161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"ASD161-RUT161_CB"
+      SrcPort		RConn2
+      DstBlock		"ASD161-RUT161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"ASD161-RUT161_CB"
+      SrcPort		RConn3
+      DstBlock		"ASD161-RUT161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"RUT161-SDEROT_CB"
+      SrcPort		RConn1
+      DstBlock		"RUT161-SDEROT"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"RUT161-SDEROT_CB"
+      SrcPort		RConn2
+      DstBlock		"RUT161-SDEROT"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"RUT161-SDEROT_CB"
+      SrcPort		RConn3
+      DstBlock		"RUT161-SDEROT"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"RUT161-TZF161_CB"
+      SrcPort		RConn1
+      DstBlock		"RUT161-TZF161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"RUT161-TZF161_CB"
+      SrcPort		RConn2
+      DstBlock		"RUT161-TZF161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"RUT161-TZF161_CB"
+      SrcPort		RConn3
+      DstBlock		"RUT161-TZF161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TZF161-BSHEMESH_CB"
+      SrcPort		RConn1
+      DstBlock		"TZF161-BSHEMESH"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TZF161-BSHEMESH_CB"
+      SrcPort		RConn2
+      DstBlock		"TZF161-BSHEMESH"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TZF161-BSHEMESH_CB"
+      SrcPort		RConn3
+      DstBlock		"TZF161-BSHEMESH"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"TZF161-BEERSHEVA_CB"
+      SrcPort		RConn1
+      DstBlock		"TZF161-BEERSHEVA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"TZF161-BEERSHEVA_CB"
+      SrcPort		RConn2
+      DstBlock		"TZF161-BEERSHEVA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"TZF161-BEERSHEVA_CB"
+      SrcPort		RConn3
+      DstBlock		"TZF161-BEERSHEVA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"SDEROT-BEERSHEVA_CB"
+      SrcPort		RConn1
+      DstBlock		"SDEROT-BEERSHEVA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"SDEROT-BEERSHEVA_CB"
+      SrcPort		RConn2
+      DstBlock		"SDEROT-BEERSHEVA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"SDEROT-BEERSHEVA_CB"
+      SrcPort		RConn3
+      DstBlock		"SDEROT-BEERSHEVA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"JUDEA-BEERSHEVA_CB"
+      SrcPort		RConn1
+      DstBlock		"JUDEA-BEERSHEVA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"JUDEA-BEERSHEVA_CB"
+      SrcPort		RConn2
+      DstBlock		"JUDEA-BEERSHEVA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"JUDEA-BEERSHEVA_CB"
+      SrcPort		RConn3
+      DstBlock		"JUDEA-BEERSHEVA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"BEERSHEVA-RHV161_CB"
+      SrcPort		RConn1
+      DstBlock		"BEERSHEVA-RHV161"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"BEERSHEVA-RHV161_CB"
+      SrcPort		RConn2
+      DstBlock		"BEERSHEVA-RHV161"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"BEERSHEVA-RHV161_CB"
+      SrcPort		RConn3
+      DstBlock		"BEERSHEVA-RHV161"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"RHV161-ROTEM_CB"
+      SrcPort		RConn1
+      DstBlock		"RHV161-ROTEM"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"RHV161-ROTEM_CB"
+      SrcPort		RConn2
+      DstBlock		"RHV161-ROTEM"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"RHV161-ROTEM_CB"
+      SrcPort		RConn3
+      DstBlock		"RHV161-ROTEM"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"RHV161-ASHALIM_CB"
+      SrcPort		RConn1
+      DstBlock		"RHV161-ASHALIM"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"RHV161-ASHALIM_CB"
+      SrcPort		RConn2
+      DstBlock		"RHV161-ASHALIM"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"RHV161-ASHALIM_CB"
+      SrcPort		RConn3
+      DstBlock		"RHV161-ASHALIM"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"ROTEM-ARAVA_CB"
+      SrcPort		RConn1
+      DstBlock		"ROTEM-ARAVA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"ROTEM-ARAVA_CB"
+      SrcPort		RConn2
+      DstBlock		"ROTEM-ARAVA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"ROTEM-ARAVA_CB"
+      SrcPort		RConn3
+      DstBlock		"ROTEM-ARAVA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"ARAVA-EILAT_CB"
+      SrcPort		RConn1
+      DstBlock		"ARAVA-EILAT"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"ARAVA-EILAT_CB"
+      SrcPort		RConn2
+      DstBlock		"ARAVA-EILAT"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"ARAVA-EILAT_CB"
+      SrcPort		RConn3
+      DstBlock		"ARAVA-EILAT"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"ROTEM-JUDEA_CB"
+      SrcPort		RConn1
+      DstBlock		"ROTEM-JUDEA"
+      DstPort		LConn1
+    }
+    Line {
+      SrcBlock		"ROTEM-JUDEA_CB"
+      SrcPort		RConn2
+      DstBlock		"ROTEM-JUDEA"
+      DstPort		LConn2
+    }
+    Line {
+      SrcBlock		"ROTEM-JUDEA_CB"
+      SrcPort		RConn3
+      DstBlock		"ROTEM-JUDEA"
+      DstPort		LConn3
+    }
+    Line {
+      SrcBlock		"V_HAD400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HAD400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HAD400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HAD400-KES400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HAD400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HAD400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HAD400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HAD400-KES400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HAD400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HAD400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HAD400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HAD400-KES400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HAG400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HAG400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HAG400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HAG400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HAG400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HAG400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAD400-HAG400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_TAV400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_TAV400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TAV400-KES400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_TAV400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_TAV400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TAV400-KES400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_TAV400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_TAV400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAG400-TAV400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TAV400-KES400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_KES400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"HAD400-KES400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TAV400-KES400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_KES400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"HAD400-KES400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TAV400-KES400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_KES400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"HAD400-KES400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TAV400-KES400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_GEZ400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_GEZ400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_GEZ400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_GEZ400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_GEZ400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_GEZ400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"KES400-GEZ400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_ASD400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_ASD400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_ASD400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_ASD400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_ASD400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_ASD400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GEZ400-ASD400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_RUT400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_RUT400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_RUT400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_RUT400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_RUT400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_RUT400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ASD400-RUT400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_TZF400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_TZF400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_TZF400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_TZF400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_TZF400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_TZF400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RUT400-TZF400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GEZ400-TZF400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV400"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_RHV400"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_RHV400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV400"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_RHV400"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_RHV400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV400"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_RHV400"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_RHV400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TZF400-RHV400"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HAD161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HAD161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HAD161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HAD161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HAD161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HAD161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HAD161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HAD161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HAD161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-HAD400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HAG161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HAG161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HAG161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HAG161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HAG161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HAG161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HAG161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAG161-HAD161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-HAG400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_TAV161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_TAV161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_TAV161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_TAV161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_TAV161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_TAV161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_TAV161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"T-TAV400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HAIFA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HAIFA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HAIFA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HAIFA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HAIFA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HAIFA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HAIFA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HAIFA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HAIFA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-HAG161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-HAD161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_GALIL"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_GALIL"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_GALIL"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_GALIL"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_GALIL"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_GALIL"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_GALIL"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_GALIL"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_GALIL"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HAIFA-GALIL"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"GALIL-TAV161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_GOLAN"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_GOLAN"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_GOLAN"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_GOLAN"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_GOLAN"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_GOLAN"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_GOLAN"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_GOLAN"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_GOLAN"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GALIL-GOLAN"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_KOKHAV"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_KOKHAV"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_KOKHAV"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_KOKHAV"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_KOKHAV"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_KOKHAV"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_KOKHAV"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_KOKHAV"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_KOKHAV"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GOLAN-KOKHAV"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_AFULA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_AFULA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_AFULA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_AFULA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_AFULA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_AFULA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_AFULA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_AFULA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_AFULA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"KOKHAV-AFULA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"AFULA-TAV161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"AFULA-HAG161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_NETANYA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_NETANYA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_NETANYA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_NETANYA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_NETANYA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_NETANYA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HAD161-NETANYA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HERZLIYA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HERZLIYA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HERZLIYA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HERZLIYA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HERZLIYA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HERZLIYA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"NETANYA-HERZLIYA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_TLV"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_TLV"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_TLV"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TLV-PETAH_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"TLV-HOLON_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_TLV"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_TLV"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_TLV"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TLV-PETAH_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"TLV-HOLON_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_TLV"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_TLV"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_TLV"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HERZLIYA-TLV"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TLV-PETAH_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"TLV-HOLON_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_PETAH"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_PETAH"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_PETAH"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TLV-PETAH"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"PETAH-KES161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_PETAH"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_PETAH"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_PETAH"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TLV-PETAH"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"PETAH-KES161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_PETAH"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_PETAH"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_PETAH"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TLV-PETAH"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"PETAH-KES161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_HOLON"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_HOLON"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_HOLON"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TLV-HOLON"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_HOLON"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_HOLON"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_HOLON"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TLV-HOLON"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_HOLON"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_HOLON"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_HOLON"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TLV-HOLON"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_KES161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_KES161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_KES161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"PETAH-KES161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_KES161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_KES161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_KES161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"PETAH-KES161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_KES161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_KES161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_KES161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HERZLIYA-KES161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"PETAH-KES161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-KES400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_GEZ161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_GEZ161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_GEZ161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_GEZ161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_GEZ161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_GEZ161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_GEZ161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"PETAH-GEZ161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HOLON-GEZ161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"T-GEZ400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_MODIIN"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_MODIIN"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_MODIIN"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_MODIIN"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_MODIIN"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_MODIIN"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"GEZ161-MODIIN"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_JERUSALEM"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_JERUSALEM"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_JERUSALEM"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_JERUSALEM"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_JERUSALEM"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_JERUSALEM"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"MODIIN-JERUSALEM"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_BSHEMESH"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_BSHEMESH"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_BSHEMESH"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_BSHEMESH"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_BSHEMESH"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_BSHEMESH"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"GEZ161-BSHEMESH"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"BSHEMESH-JERUSALEM_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_SHOMRON"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_SHOMRON"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_SHOMRON"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_SHOMRON"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_SHOMRON"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_SHOMRON"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"KES161-SHOMRON"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"SHOMRON-JERUSALEM_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_JUDEA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_JUDEA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_JUDEA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_JUDEA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_JUDEA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_JUDEA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_JUDEA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_JUDEA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_JUDEA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"JERUSALEM-JUDEA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_REHOVOT"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_REHOVOT"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_REHOVOT"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_REHOVOT"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_REHOVOT"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_REHOVOT"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_REHOVOT"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_REHOVOT"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_REHOVOT"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"HOLON-REHOVOT"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"REHOVOT-GEZ161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_ASD161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_ASD161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_ASD161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_ASD161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"REHOVOT-ASD161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-ASD400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_RUT161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_RUT161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_RUT161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_RUT161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"ASD161-RUT161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-RUT400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_TZF161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_TZF161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_TZF161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_TZF161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_TZF161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_TZF161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_TZF161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RUT161-TZF161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TZF161-BSHEMESH_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-TZF400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_SDEROT"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_SDEROT"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_SDEROT"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_SDEROT"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_SDEROT"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_SDEROT"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_SDEROT"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_SDEROT"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_SDEROT"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RUT161-SDEROT"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_BEERSHEVA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_BEERSHEVA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_BEERSHEVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_BEERSHEVA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_BEERSHEVA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_BEERSHEVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_BEERSHEVA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_BEERSHEVA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_BEERSHEVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"TZF161-BEERSHEVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"SDEROT-BEERSHEVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"JUDEA-BEERSHEVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV161"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_RHV161"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_RHV161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV161"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_RHV161"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_RHV161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_RHV161"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_RHV161"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_RHV161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"BEERSHEVA-RHV161"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"T-RHV400"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_ROTEM"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_ROTEM"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_ROTEM"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA_CB"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_ROTEM"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_ROTEM"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_ROTEM"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA_CB"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_ROTEM"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_ROTEM"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_ROTEM"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RHV161-ROTEM"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA_CB"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"ROTEM-JUDEA_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_ASHALIM"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_ASHALIM"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_ASHALIM"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_ASHALIM"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_ASHALIM"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_ASHALIM"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_ASHALIM"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_ASHALIM"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_ASHALIM"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"RHV161-ASHALIM"
+	DstPort		RConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_ARAVA"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_ARAVA"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_ARAVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT_CB"
+	DstPort		LConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_ARAVA"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_ARAVA"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_ARAVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT_CB"
+	DstPort		LConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_ARAVA"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_ARAVA"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_ARAVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ROTEM-ARAVA"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT_CB"
+	DstPort		LConn3
+      }
+    }
+    Line {
+      SrcBlock		"V_EILAT"
+      SrcPort		LConn1
+      Branch {
+	DstBlock		"Load_EILAT"
+	DstPort		LConn1
+      }
+      Branch {
+	DstBlock		"Src_EILAT"
+	DstPort		RConn1
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT"
+	DstPort		RConn1
+      }
+    }
+    Line {
+      SrcBlock		"V_EILAT"
+      SrcPort		LConn2
+      Branch {
+	DstBlock		"Load_EILAT"
+	DstPort		LConn2
+      }
+      Branch {
+	DstBlock		"Src_EILAT"
+	DstPort		RConn2
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT"
+	DstPort		RConn2
+      }
+    }
+    Line {
+      SrcBlock		"V_EILAT"
+      SrcPort		LConn3
+      Branch {
+	DstBlock		"Load_EILAT"
+	DstPort		LConn3
+      }
+      Branch {
+	DstBlock		"Src_EILAT"
+	DstPort		RConn3
+      }
+      Branch {
+	DstBlock		"ARAVA-EILAT"
+	DstPort		RConn3
+      }
+    }
+  }
+}

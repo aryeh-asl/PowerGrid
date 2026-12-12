@@ -1,0 +1,1310 @@
+Model {
+  Name			"IsraelGridFrequency"
+  PreLoadFcn		"try, IsraelGridFrequency_params; catch e, warning('IsraelGridFrequency:params', 'Parameters not loaded - run setup_powergrid first (%s)', e.message); end"
+  InitFcn		"IsraelGridFrequency_params"
+  PostLoadFcn		"try, set_param(bdroot, 'StopTime', num2str(FP.t_end), 'Solver', 'ode23t', 'MaxStep', '0.01'); set_param(bdroot, 'Dirty', 'off'); catch, end"
+  System {
+    Name		"IsraelGridFrequency"
+    Location		[50, 50, 1400, 900]
+    ZoomFactor		"100"
+    Block {
+      BlockType		Step
+      Name		"dPL_N"
+      Ports		[0, 1]
+      Position		[20, 40, 50, 70]
+      Time		"FP.t_dist"
+      Before		"0"
+      After		"FP.dP_MW(1)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Swing_N"
+      Ports		[5, 1]
+      Position		[200, 40, 220, 140]
+      Inputs		"++---"
+      IconShape		"rectangular"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invM_N"
+      Ports		[1, 1]
+      Position		[250, 75, 300, 105]
+      Gain		"1/(2*FP.H(1))"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"w_N"
+      Ports		[1, 1]
+      Position		[330, 75, 360, 105]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Gain
+      Name		"D_N"
+      Ports		[1, 1]
+      Position		[250, 160, 300, 190]
+      Gain		"FP.D(1)"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kgov_N"
+      Ports		[1, 1]
+      Position		[420, 200, 470, 230]
+      Gain		"FP.Kgov(1)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"GovIn_N"
+      Ports		[2, 1]
+      Position		[500, 195, 520, 235]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Gov_N"
+      Ports		[1, 1]
+      Position		[550, 195, 620, 235]
+      Numerator		"[1]"
+      Denominator		"[FP.Tg 1]"
+    }
+    Block {
+      BlockType		Sum
+      Name		"TurbErr_N"
+      Ports		[2, 1]
+      Position		[650, 195, 670, 235]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invTt_N"
+      Ports		[1, 1]
+      Position		[690, 200, 730, 230]
+      Gain		"1/FP.Tt"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"Pm_N"
+      Ports		[1, 1]
+      Position		[750, 200, 780, 230]
+      InitialCondition		"0"
+      LimitOutput		on
+      UpperSaturationLimit		"FP.Rmax(1)"
+      LowerSaturationLimit		"-inf"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kb_N"
+      Ports		[1, 1]
+      Position		[420, 275, 480, 305]
+      Gain		"-(FP.Pbess_MW(1)/FP.Sb_MW)/(FP.bess_full_Hz/FP.f0)"
+    }
+    Block {
+      BlockType		Saturate
+      Name		"BessLim_N"
+      Ports		[1, 1]
+      Position		[500, 275, 530, 305]
+      UpperLimit		"FP.Pbess_MW(1)/FP.Sb_MW"
+      LowerLimit		"-FP.Pbess_MW(1)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Bess_N"
+      Ports		[1, 1]
+      Position		[550, 270, 620, 310]
+      Numerator		"[1]"
+      Denominator		"[FP.Tb 1]"
+    }
+    Block {
+      BlockType		Gain
+      Name		"B_N"
+      Ports		[1, 1]
+      Position		[420, 340, 470, 370]
+      Gain		"FP.D(1)+FP.Kgov(1)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"ACE_N"
+      Ports		[2, 1]
+      Position		[500, 335, 520, 375]
+      Inputs		"++"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Ki_N"
+      Ports		[1, 1]
+      Position		[550, 340, 590, 370]
+      Gain		"-FP.Ki"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"u_N"
+      Ports		[1, 1]
+      Position		[610, 340, 640, 370]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Ptie_N"
+      Ports		[2, 1]
+      Position		[120, 100, 140, 140]
+      Inputs		"++"
+    }
+    Block {
+      BlockType		Step
+      Name		"dPL_C"
+      Ports		[0, 1]
+      Position		[20, 400, 50, 430]
+      Time		"FP.t_dist"
+      Before		"0"
+      After		"FP.dP_MW(2)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Swing_C"
+      Ports		[5, 1]
+      Position		[200, 400, 220, 500]
+      Inputs		"++---"
+      IconShape		"rectangular"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invM_C"
+      Ports		[1, 1]
+      Position		[250, 435, 300, 465]
+      Gain		"1/(2*FP.H(2))"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"w_C"
+      Ports		[1, 1]
+      Position		[330, 435, 360, 465]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Gain
+      Name		"D_C"
+      Ports		[1, 1]
+      Position		[250, 520, 300, 550]
+      Gain		"FP.D(2)"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kgov_C"
+      Ports		[1, 1]
+      Position		[420, 560, 470, 590]
+      Gain		"FP.Kgov(2)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"GovIn_C"
+      Ports		[2, 1]
+      Position		[500, 555, 520, 595]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Gov_C"
+      Ports		[1, 1]
+      Position		[550, 555, 620, 595]
+      Numerator		"[1]"
+      Denominator		"[FP.Tg 1]"
+    }
+    Block {
+      BlockType		Sum
+      Name		"TurbErr_C"
+      Ports		[2, 1]
+      Position		[650, 555, 670, 595]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invTt_C"
+      Ports		[1, 1]
+      Position		[690, 560, 730, 590]
+      Gain		"1/FP.Tt"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"Pm_C"
+      Ports		[1, 1]
+      Position		[750, 560, 780, 590]
+      InitialCondition		"0"
+      LimitOutput		on
+      UpperSaturationLimit		"FP.Rmax(2)"
+      LowerSaturationLimit		"-inf"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kb_C"
+      Ports		[1, 1]
+      Position		[420, 635, 480, 665]
+      Gain		"-(FP.Pbess_MW(2)/FP.Sb_MW)/(FP.bess_full_Hz/FP.f0)"
+    }
+    Block {
+      BlockType		Saturate
+      Name		"BessLim_C"
+      Ports		[1, 1]
+      Position		[500, 635, 530, 665]
+      UpperLimit		"FP.Pbess_MW(2)/FP.Sb_MW"
+      LowerLimit		"-FP.Pbess_MW(2)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Bess_C"
+      Ports		[1, 1]
+      Position		[550, 630, 620, 670]
+      Numerator		"[1]"
+      Denominator		"[FP.Tb 1]"
+    }
+    Block {
+      BlockType		Gain
+      Name		"B_C"
+      Ports		[1, 1]
+      Position		[420, 700, 470, 730]
+      Gain		"FP.D(2)+FP.Kgov(2)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"ACE_C"
+      Ports		[2, 1]
+      Position		[500, 695, 520, 735]
+      Inputs		"++"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Ki_C"
+      Ports		[1, 1]
+      Position		[550, 700, 590, 730]
+      Gain		"-FP.Ki"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"u_C"
+      Ports		[1, 1]
+      Position		[610, 700, 640, 730]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Ptie_C"
+      Ports		[2, 1]
+      Position		[120, 460, 140, 500]
+      Inputs		"-+"
+    }
+    Block {
+      BlockType		Step
+      Name		"dPL_S"
+      Ports		[0, 1]
+      Position		[20, 760, 50, 790]
+      Time		"FP.t_dist"
+      Before		"0"
+      After		"FP.dP_MW(3)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Swing_S"
+      Ports		[5, 1]
+      Position		[200, 760, 220, 860]
+      Inputs		"++---"
+      IconShape		"rectangular"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invM_S"
+      Ports		[1, 1]
+      Position		[250, 795, 300, 825]
+      Gain		"1/(2*FP.H(3))"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"w_S"
+      Ports		[1, 1]
+      Position		[330, 795, 360, 825]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Gain
+      Name		"D_S"
+      Ports		[1, 1]
+      Position		[250, 880, 300, 910]
+      Gain		"FP.D(3)"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kgov_S"
+      Ports		[1, 1]
+      Position		[420, 920, 470, 950]
+      Gain		"FP.Kgov(3)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"GovIn_S"
+      Ports		[2, 1]
+      Position		[500, 915, 520, 955]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Gov_S"
+      Ports		[1, 1]
+      Position		[550, 915, 620, 955]
+      Numerator		"[1]"
+      Denominator		"[FP.Tg 1]"
+    }
+    Block {
+      BlockType		Sum
+      Name		"TurbErr_S"
+      Ports		[2, 1]
+      Position		[650, 915, 670, 955]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"invTt_S"
+      Ports		[1, 1]
+      Position		[690, 920, 730, 950]
+      Gain		"1/FP.Tt"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"Pm_S"
+      Ports		[1, 1]
+      Position		[750, 920, 780, 950]
+      InitialCondition		"0"
+      LimitOutput		on
+      UpperSaturationLimit		"FP.Rmax(3)"
+      LowerSaturationLimit		"-inf"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Kb_S"
+      Ports		[1, 1]
+      Position		[420, 995, 480, 1025]
+      Gain		"-(FP.Pbess_MW(3)/FP.Sb_MW)/(FP.bess_full_Hz/FP.f0)"
+    }
+    Block {
+      BlockType		Saturate
+      Name		"BessLim_S"
+      Ports		[1, 1]
+      Position		[500, 995, 530, 1025]
+      UpperLimit		"FP.Pbess_MW(3)/FP.Sb_MW"
+      LowerLimit		"-FP.Pbess_MW(3)/FP.Sb_MW"
+    }
+    Block {
+      BlockType		TransferFcn
+      Name		"Bess_S"
+      Ports		[1, 1]
+      Position		[550, 990, 620, 1030]
+      Numerator		"[1]"
+      Denominator		"[FP.Tb 1]"
+    }
+    Block {
+      BlockType		Gain
+      Name		"B_S"
+      Ports		[1, 1]
+      Position		[420, 1060, 470, 1090]
+      Gain		"FP.D(3)+FP.Kgov(3)"
+    }
+    Block {
+      BlockType		Sum
+      Name		"ACE_S"
+      Ports		[2, 1]
+      Position		[500, 1055, 520, 1095]
+      Inputs		"++"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Ki_S"
+      Ports		[1, 1]
+      Position		[550, 1060, 590, 1090]
+      Gain		"-FP.Ki"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"u_S"
+      Ports		[1, 1]
+      Position		[610, 1060, 640, 1090]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Sum
+      Name		"Ptie_S"
+      Ports		[2, 1]
+      Position		[120, 820, 140, 860]
+      Inputs		"--"
+    }
+    Block {
+      BlockType		Sum
+      Name		"dw_12"
+      Ports		[2, 1]
+      Position		[820, 1120, 840, 1160]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"T_12"
+      Ports		[1, 1]
+      Position		[870, 1125, 930, 1155]
+      Gain		"2*pi*FP.f0*FP.T12"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"P_12"
+      Ports		[1, 1]
+      Position		[960, 1125, 990, 1155]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Sum
+      Name		"dw_23"
+      Ports		[2, 1]
+      Position		[820, 1190, 840, 1230]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"T_23"
+      Ports		[1, 1]
+      Position		[870, 1195, 930, 1225]
+      Gain		"2*pi*FP.f0*FP.T23"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"P_23"
+      Ports		[1, 1]
+      Position		[960, 1195, 990, 1225]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Sum
+      Name		"dw_13"
+      Ports		[2, 1]
+      Position		[820, 1260, 840, 1300]
+      Inputs		"+-"
+    }
+    Block {
+      BlockType		Gain
+      Name		"T_13"
+      Ports		[1, 1]
+      Position		[870, 1265, 930, 1295]
+      Gain		"2*pi*FP.f0*FP.T13"
+    }
+    Block {
+      BlockType		Integrator
+      Name		"P_13"
+      Ports		[1, 1]
+      Position		[960, 1265, 990, 1295]
+      InitialCondition		"0"
+    }
+    Block {
+      BlockType		Mux
+      Name		"Mux_f_Hz"
+      Ports		[3, 1]
+      Position		[1100, 60, 1105, 150]
+      Inputs		"3"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Gain_f_Hz"
+      Ports		[1, 1]
+      Position		[1140, 90, 1190, 120]
+      Gain		"FP.f0"
+    }
+    Block {
+      BlockType		Bias
+      Name		"Bias_f_Hz"
+      Ports		[1, 1]
+      Position		[1210, 90, 1250, 120]
+      Bias		"FP.f0"
+    }
+    Block {
+      BlockType		Scope
+      Name		"Frequency [Hz]"
+      Ports		[1]
+      Position		[1290, 85, 1320, 125]
+      NumInputPorts		"1"
+    }
+    Block {
+      BlockType		ToWorkspace
+      Name		"ToWs_f_Hz"
+      Ports		[1]
+      Position		[1290, 150, 1370, 175]
+      VariableName		"f_Hz"
+      SaveFormat		"Structure With Time"
+    }
+    Block {
+      BlockType		Mux
+      Name		"Mux_pbess_MW"
+      Ports		[3, 1]
+      Position		[1100, 280, 1105, 370]
+      Inputs		"3"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Gain_pbess_MW"
+      Ports		[1, 1]
+      Position		[1140, 310, 1190, 340]
+      Gain		"FP.Sb_MW"
+    }
+    Block {
+      BlockType		Bias
+      Name		"Bias_pbess_MW"
+      Ports		[1, 1]
+      Position		[1210, 310, 1250, 340]
+      Bias		"0"
+    }
+    Block {
+      BlockType		Scope
+      Name		"Battery power [MW]"
+      Ports		[1]
+      Position		[1290, 305, 1320, 345]
+      NumInputPorts		"1"
+    }
+    Block {
+      BlockType		ToWorkspace
+      Name		"ToWs_pbess_MW"
+      Ports		[1]
+      Position		[1290, 370, 1370, 395]
+      VariableName		"pbess_MW"
+      SaveFormat		"Structure With Time"
+    }
+    Block {
+      BlockType		Mux
+      Name		"Mux_pgov_MW"
+      Ports		[3, 1]
+      Position		[1100, 500, 1105, 590]
+      Inputs		"3"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Gain_pgov_MW"
+      Ports		[1, 1]
+      Position		[1140, 530, 1190, 560]
+      Gain		"FP.Sb_MW"
+    }
+    Block {
+      BlockType		Bias
+      Name		"Bias_pgov_MW"
+      Ports		[1, 1]
+      Position		[1210, 530, 1250, 560]
+      Bias		"0"
+    }
+    Block {
+      BlockType		Scope
+      Name		"Governor power [MW]"
+      Ports		[1]
+      Position		[1290, 525, 1320, 565]
+      NumInputPorts		"1"
+    }
+    Block {
+      BlockType		ToWorkspace
+      Name		"ToWs_pgov_MW"
+      Ports		[1]
+      Position		[1290, 590, 1370, 615]
+      VariableName		"pgov_MW"
+      SaveFormat		"Structure With Time"
+    }
+    Block {
+      BlockType		Mux
+      Name		"Mux_ptie_MW"
+      Ports		[3, 1]
+      Position		[1100, 720, 1105, 810]
+      Inputs		"3"
+    }
+    Block {
+      BlockType		Gain
+      Name		"Gain_ptie_MW"
+      Ports		[1, 1]
+      Position		[1140, 750, 1190, 780]
+      Gain		"FP.Sb_MW"
+    }
+    Block {
+      BlockType		Bias
+      Name		"Bias_ptie_MW"
+      Ports		[1, 1]
+      Position		[1210, 750, 1250, 780]
+      Bias		"0"
+    }
+    Block {
+      BlockType		Scope
+      Name		"Tie flows N-C C-S N-S [MW]"
+      Ports		[1]
+      Position		[1290, 745, 1320, 785]
+      NumInputPorts		"1"
+    }
+    Block {
+      BlockType		ToWorkspace
+      Name		"ToWs_ptie_MW"
+      Ports		[1]
+      Position		[1290, 810, 1370, 835]
+      VariableName		"ptie_MW"
+      SaveFormat		"Structure With Time"
+    }
+    Line {
+      SrcBlock		"Pm_N"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"TurbErr_N"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pgov_MW"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"Bess_N"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_N"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pbess_MW"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"dPL_N"
+      SrcPort		1
+      DstBlock		"Swing_N"
+      DstPort		3
+    }
+    Line {
+      SrcBlock		"Ptie_N"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_N"
+	DstPort		4
+      }
+      Branch {
+	DstBlock		"ACE_N"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"D_N"
+      SrcPort		1
+      DstBlock		"Swing_N"
+      DstPort		5
+    }
+    Line {
+      SrcBlock		"Swing_N"
+      SrcPort		1
+      DstBlock		"invM_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invM_N"
+      SrcPort		1
+      DstBlock		"w_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"w_N"
+      SrcPort		1
+      Branch {
+	DstBlock		"D_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kgov_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kb_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"B_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"dw_12"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"dw_13"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Mux_f_Hz"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"u_N"
+      SrcPort		1
+      DstBlock		"GovIn_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kgov_N"
+      SrcPort		1
+      DstBlock		"GovIn_N"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"GovIn_N"
+      SrcPort		1
+      DstBlock		"Gov_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gov_N"
+      SrcPort		1
+      DstBlock		"TurbErr_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"TurbErr_N"
+      SrcPort		1
+      DstBlock		"invTt_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invTt_N"
+      SrcPort		1
+      DstBlock		"Pm_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kb_N"
+      SrcPort		1
+      DstBlock		"BessLim_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"BessLim_N"
+      SrcPort		1
+      DstBlock		"Bess_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"B_N"
+      SrcPort		1
+      DstBlock		"ACE_N"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"ACE_N"
+      SrcPort		1
+      DstBlock		"Ki_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Ki_N"
+      SrcPort		1
+      DstBlock		"u_N"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Pm_C"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"TurbErr_C"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pgov_MW"
+	DstPort		2
+      }
+    }
+    Line {
+      SrcBlock		"Bess_C"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_C"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pbess_MW"
+	DstPort		2
+      }
+    }
+    Line {
+      SrcBlock		"dPL_C"
+      SrcPort		1
+      DstBlock		"Swing_C"
+      DstPort		3
+    }
+    Line {
+      SrcBlock		"Ptie_C"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_C"
+	DstPort		4
+      }
+      Branch {
+	DstBlock		"ACE_C"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"D_C"
+      SrcPort		1
+      DstBlock		"Swing_C"
+      DstPort		5
+    }
+    Line {
+      SrcBlock		"Swing_C"
+      SrcPort		1
+      DstBlock		"invM_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invM_C"
+      SrcPort		1
+      DstBlock		"w_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"w_C"
+      SrcPort		1
+      Branch {
+	DstBlock		"D_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kgov_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kb_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"B_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"dw_12"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"dw_23"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Mux_f_Hz"
+	DstPort		2
+      }
+    }
+    Line {
+      SrcBlock		"u_C"
+      SrcPort		1
+      DstBlock		"GovIn_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kgov_C"
+      SrcPort		1
+      DstBlock		"GovIn_C"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"GovIn_C"
+      SrcPort		1
+      DstBlock		"Gov_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gov_C"
+      SrcPort		1
+      DstBlock		"TurbErr_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"TurbErr_C"
+      SrcPort		1
+      DstBlock		"invTt_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invTt_C"
+      SrcPort		1
+      DstBlock		"Pm_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kb_C"
+      SrcPort		1
+      DstBlock		"BessLim_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"BessLim_C"
+      SrcPort		1
+      DstBlock		"Bess_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"B_C"
+      SrcPort		1
+      DstBlock		"ACE_C"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"ACE_C"
+      SrcPort		1
+      DstBlock		"Ki_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Ki_C"
+      SrcPort		1
+      DstBlock		"u_C"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Pm_S"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"TurbErr_S"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pgov_MW"
+	DstPort		3
+      }
+    }
+    Line {
+      SrcBlock		"Bess_S"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_S"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_pbess_MW"
+	DstPort		3
+      }
+    }
+    Line {
+      SrcBlock		"dPL_S"
+      SrcPort		1
+      DstBlock		"Swing_S"
+      DstPort		3
+    }
+    Line {
+      SrcBlock		"Ptie_S"
+      SrcPort		1
+      Branch {
+	DstBlock		"Swing_S"
+	DstPort		4
+      }
+      Branch {
+	DstBlock		"ACE_S"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"D_S"
+      SrcPort		1
+      DstBlock		"Swing_S"
+      DstPort		5
+    }
+    Line {
+      SrcBlock		"Swing_S"
+      SrcPort		1
+      DstBlock		"invM_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invM_S"
+      SrcPort		1
+      DstBlock		"w_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"w_S"
+      SrcPort		1
+      Branch {
+	DstBlock		"D_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kgov_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Kb_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"B_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"dw_23"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"dw_13"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_f_Hz"
+	DstPort		3
+      }
+    }
+    Line {
+      SrcBlock		"u_S"
+      SrcPort		1
+      DstBlock		"GovIn_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kgov_S"
+      SrcPort		1
+      DstBlock		"GovIn_S"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"GovIn_S"
+      SrcPort		1
+      DstBlock		"Gov_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gov_S"
+      SrcPort		1
+      DstBlock		"TurbErr_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"TurbErr_S"
+      SrcPort		1
+      DstBlock		"invTt_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"invTt_S"
+      SrcPort		1
+      DstBlock		"Pm_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Kb_S"
+      SrcPort		1
+      DstBlock		"BessLim_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"BessLim_S"
+      SrcPort		1
+      DstBlock		"Bess_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"B_S"
+      SrcPort		1
+      DstBlock		"ACE_S"
+      DstPort		2
+    }
+    Line {
+      SrcBlock		"ACE_S"
+      SrcPort		1
+      DstBlock		"Ki_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Ki_S"
+      SrcPort		1
+      DstBlock		"u_S"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"dw_12"
+      SrcPort		1
+      DstBlock		"T_12"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"T_12"
+      SrcPort		1
+      DstBlock		"P_12"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"dw_23"
+      SrcPort		1
+      DstBlock		"T_23"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"T_23"
+      SrcPort		1
+      DstBlock		"P_23"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"dw_13"
+      SrcPort		1
+      DstBlock		"T_13"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"T_13"
+      SrcPort		1
+      DstBlock		"P_13"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"P_12"
+      SrcPort		1
+      Branch {
+	DstBlock		"Ptie_N"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Ptie_C"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Mux_ptie_MW"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"P_13"
+      SrcPort		1
+      Branch {
+	DstBlock		"Ptie_N"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Ptie_S"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Mux_ptie_MW"
+	DstPort		3
+      }
+    }
+    Line {
+      SrcBlock		"P_23"
+      SrcPort		1
+      Branch {
+	DstBlock		"Ptie_C"
+	DstPort		2
+      }
+      Branch {
+	DstBlock		"Ptie_S"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"Mux_ptie_MW"
+	DstPort		2
+      }
+    }
+    Line {
+      SrcBlock		"Mux_f_Hz"
+      SrcPort		1
+      DstBlock		"Gain_f_Hz"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gain_f_Hz"
+      SrcPort		1
+      DstBlock		"Bias_f_Hz"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Bias_f_Hz"
+      SrcPort		1
+      Branch {
+	DstBlock		"Frequency [Hz]"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"ToWs_f_Hz"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"Mux_pbess_MW"
+      SrcPort		1
+      DstBlock		"Gain_pbess_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gain_pbess_MW"
+      SrcPort		1
+      DstBlock		"Bias_pbess_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Bias_pbess_MW"
+      SrcPort		1
+      Branch {
+	DstBlock		"Battery power [MW]"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"ToWs_pbess_MW"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"Mux_pgov_MW"
+      SrcPort		1
+      DstBlock		"Gain_pgov_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gain_pgov_MW"
+      SrcPort		1
+      DstBlock		"Bias_pgov_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Bias_pgov_MW"
+      SrcPort		1
+      Branch {
+	DstBlock		"Governor power [MW]"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"ToWs_pgov_MW"
+	DstPort		1
+      }
+    }
+    Line {
+      SrcBlock		"Mux_ptie_MW"
+      SrcPort		1
+      DstBlock		"Gain_ptie_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Gain_ptie_MW"
+      SrcPort		1
+      DstBlock		"Bias_ptie_MW"
+      DstPort		1
+    }
+    Line {
+      SrcBlock		"Bias_ptie_MW"
+      SrcPort		1
+      Branch {
+	DstBlock		"Tie flows N-C C-S N-S [MW]"
+	DstPort		1
+      }
+      Branch {
+	DstBlock		"ToWs_ptie_MW"
+	DstPort		1
+      }
+    }
+  }
+}
