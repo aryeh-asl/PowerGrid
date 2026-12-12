@@ -164,8 +164,8 @@ for k = 1:nl
         h = add(L.trafo, bn, p, 50, 50);
         setp(h, 'Rated apparent power', ['GP.Sn_MVA(' ks ')*1e6'], 'V*A');
         setp(h, 'Rated electrical frequency', 'GP.f0', 'Hz');
-        setp(h, 'Winding 1 connection', {'grounded', ''});
-        setp(h, 'Winding 2 connection', {'grounded', ''});
+        setp(h, 'Winding 1 connection', {'grounded|\.Yg$', ''});
+        setp(h, 'Winding 2 connection', {'grounded|\.Yg$', ''});
         setp(h, 'Primary rated voltage', sprintf('GP.kv(%d)*1e3', f), 'V');
         setp(h, 'Secondary rated voltage', sprintf('GP.kv(%d)*1e3', t), 'V');
         setp(h, 'Primary winding resistance', ['GP.R_pu(' ks ')/2']);
@@ -177,7 +177,7 @@ for k = 1:nl
         attach(t, h, '~2');
     else
         h = add(L.line, bn, p, 50, 30);
-        setp(h, '^Parameterization', {'sequence', ''});
+        setp(h, '^Parameterization', {'sequence|SeqParam', ''});
         setp(h, 'Line length', ['GP.len_km(' ks ')'], 'km');
         setp(h, 'Frequency used', 'GP.f0', 'Hz');
         setp(h, 'Positive-sequence resistance', ['GP.R_ohm_km(' ks ')'], 'Ohm/km');
@@ -193,7 +193,7 @@ for k = 1:nl
                   (strcmp(o.breakers, '400') && GP.kv(f) >= 300);
         if use_brk
             b = add(L.brk, [bn '_CB'], p + [-80 0], 40, 30);
-            setp(b, 'Breaker behavior', {'threshold', 'zero|current'});
+            setp(b, 'Breaker behavior', {'threshold|CrossingDisable', 'zero.*current|CrossingEnable'});
             setp(b, '^Threshold', 0.5);
             st = add_block('simulink/Sources/Step', [mdl '/' bn '_trip'], ...
                 'Position', [p(1)-160 p(2)-45 p(1)-130 p(2)-25], ...
