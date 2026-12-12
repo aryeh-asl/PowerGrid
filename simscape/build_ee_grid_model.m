@@ -91,6 +91,10 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
     function ground(h, p, where)
         g = add(L.ref, sprintf('GND_%d', gcount()), where, 20, 20);
         conn(h, p, g, 'V');
+        if ~solver_linked                    % the Solver Configuration must sit on
+            conn(hs, 'port', g, 'V');        % the grid's own physical network
+            solver_linked = true;
+        end
     end
 
 % ---------------------------------------------------------------- solver
@@ -100,7 +104,7 @@ try
 catch err
     report{end+1} = ['Solver Configuration: ' err.message];
 end
-ground(hs, 'port', [20 80]);
+solver_linked = false;                       % joined to the first grid ground below
 
 % ----------------------------------------------------------------- buses
 for i = 1:nb
@@ -122,7 +126,8 @@ for i = 1:nb
         setp(h, 'Rated voltage', ['GP.Esrc_pu(' is ')*GP.kv(' is ')*1e3'], 'V');
         setp(h, 'Phase shift', ['GP.Esrc_deg(' is ')'], 'deg');
         setp(h, '^Frequency', 'GP.f0', 'Hz');
-        setp(h, 'Source impedance$', {'x/r|ratio', ''});
+        % 'Source impedance' is left at its default, 'X/R Ratio' (in R2026a the
+        % drop-down exposes only the codes 0..4, not their labels).
         setp(h, 'Short-circuit', ['GP.Ssc_MVA(' is ')*1e6'], 'V*A');
         setp(h, 'X/R', ['GP.XR(' is ')']);
         attach(i, h, '~');
@@ -192,7 +197,7 @@ for k = 1:nl
             setp(b, '^Threshold', 0.5);
             st = add_block('simulink/Sources/Step', [mdl '/' bn '_trip'], ...
                 'Position', [p(1)-160 p(2)-45 p(1)-130 p(2)-25], ...
-                'Time', ['GP.trip_s(' ks ')'], 'Before', '0', 'After', '1');
+                'Time', ['GP.trip_s(' ks ')'], 'Before', '0', 'After', '1', 'SampleTime', '0');
             cv = add(L.s2ps, [bn '_S2PS'], p + [-115 -45], 25, 20);
             try, set_param(cv, 'FilteringAndDerivatives', 'zero'); catch, end
             add_line(mdl, [get_param(st, 'Name') '/1'], [get_param(cv, 'Name') '/1']);
