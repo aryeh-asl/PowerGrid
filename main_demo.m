@@ -69,8 +69,11 @@ export_matpower(net30, fullfile(out, 'case_israel2030_spring13h.m'), R30, 3, 13)
 save(fullfile(out, 'israel_networks.mat'), 'net25', 'net30');
 
 %% 9. Simscape Electrical grid model (evening peak 2025), parameterised by GP
-if ~is_octave && license('test', 'Power_System_Blocks')
-    mdl = build_simscape_model(net25, R25, 1, 20, 'name', 'IsraelGrid');
+% R2025b/R2026a and later (Specialized Power Systems removed): ee_lib blocks
+if ~is_octave && license('test', 'Power_System_Blocks') && exist('powerlib', 'file') == 4
+    mdl = build_simscape_model(net25, R25, 1, 20, 'name', 'IsraelGrid');   % powerlib (old releases)
+elseif ~is_octave && license('test', 'Power_System_Blocks')
+    mdl = build_ee_grid_model(net25, R25, 1, 20);                          % ee_lib (current)
     % examples of changing parameters (model workspace struct GP):
     % grid_model_set(mdl, 'Pstor_MW', 'TLV', 300);          % storage in Tel Aviv
     % grid_model_set(mdl, 'trip_s', 'TZF400-RHV400', 0.5);   % trip a 400 kV line
