@@ -122,6 +122,26 @@ S.added(1).name = 'BAD NAME';                   % invalid -> skipped with a warn
 grid_settings('save', S);
 w = warning('off', 'all'); G = grid_settings('apply', GP); warning(w);
 assert(numel(G.bus) == nb0 + 1);
+n = n + 1;
+% distribution network (gp_distribution): off by default; demand moved down, total kept
+S = struct();
+S.dist = struct('station', {'HAIFA'; 'BEERSHEVA'; 'TLV'}, 'enabled', {true; true; false});
+grid_settings('save', S);
+G = grid_settings('apply', GP);
+nh = 1 + 2*3;                                   % MV busbar + 3 centres + 3 LV buses per station
+assert(numel(G.bus) == numel(GP.bus) + 2*nh && numel(G.branch) == numel(GP.branch) + 2*nh);
+assert(abs(sum(G.Pload_MW) - sum(GP.Pload_MW)) < 1e-6 && G.Pload_MW(strcmp(G.bus, 'HAIFA')) == 0);
+d = gp_dist_defaults(struct('station', 'BEERSHEVA'), GP);
+assert(d.mv_kv == 33 && ~d.enabled && G.kv(strcmp(G.bus, 'BEERSHEVA_MV')) == 33);
+G = gp_powerflow(G);
+lv = ~cellfun(@isempty, regexp(G.bus, '_LV\d+$'));
+assert(G.converged && nnz(lv) == 6 && all(G.V_pu(lv) > 0.9 & G.V_pu(lv) < 1.05));
+setappdata(0, 'grid_settings_nodist', true);    % grid_gui: transmission level only
+G2 = grid_settings('apply', GP); rmappdata(0, 'grid_settings_nodist');
+assert(numel(G2.bus) == numel(GP.bus));
+nmh = gp_dist_names('HAIFA', 3);
+H = gp_subset(grid_settings('apply', GP), [GP.bus; nmh.buses'], true);
+assert(H.converged && any(strcmp(H.bus, 'HAIFA_LV2')) && ~any(strcmp(H.bus, 'BEERSHEVA_MV')));
 grid_settings('reset');
 if ~isempty(bak), movefile(bak, f); end
 n = n + 1;

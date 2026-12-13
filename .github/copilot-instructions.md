@@ -36,6 +36,11 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
   - New buses (consumer / conventional or renewable source / storage) are added in grid_gui's 'Add element' tab and
     saved in `S.added`; `gp_add_element(GP, e)` appends the bus (GP.lat/GP.lon) and a line to the chosen bus
     (median per-km R/L/C of that kV). `gp_coords(GP)` gives coordinates for all buses (builder, maps use it).
+  - Distribution network: `gp_distribution(GP, D)` adds below chosen 60..300 kV stations an HV/MV transformer,
+    MV busbar ST_MV, feeders ST_F#, distribution centres ST_DC# (MV load + capacitors), MV/LV transformers ST_DT#,
+    LV buses ST_LV# (equivalents), moving the station demand down. Settings `S.dist` (`gp_dist_defaults`,
+    `gp_dist_names`); applied LAST in grid_settings('apply') unless appdata(0,'grid_settings_nodist') is set
+    (grid_gui works on the transmission GP and adds the distribution itself; it passes the bus names to the builder).
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 14 tests (also run in GNU Octave).
 

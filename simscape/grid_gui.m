@@ -23,6 +23,12 @@ function app = grid_gui()
 %           applies that file, so the Simscape model uses the same values on
 %           its next run, and the GUI opens with them next time.
 %           'Defaults' deletes the file and returns to IsraelGrid_params.m.
+%   Distribution: the 'Distribution (MV / LV)' tab adds, below chosen 161 kV
+%           substations, the distribution network: HV/MV transformers, MV busbar,
+%           feeders, distribution centres (MV consumers, capacitors), MV/LV
+%           transformers and LV consumers (gp_distribution).  The demand of the
+%           station is moved down into it (the total stays the same).  By default
+%           no station has it ('Take part' unticked).
 %   Adding:  the 'Add element' tab adds a new consumer, source (conventional or
 %           renewable) or storage: click its place on the map (the nearest
 %           station becomes its connection, the line length follows from the
@@ -38,8 +44,7 @@ function app = grid_gui()
 %   functions changes behaviour - the GUI only passes options to them.
 here = fileparts(fileparts(mfilename('fullpath')));
 if ~exist('gp_subset', 'file'), run(fullfile(here, 'setup_powergrid.m')); end
-evalin('base', 'IsraelGrid_params;');          % applies models/grid_settings.json
-GP0 = evalin('base', 'GP');
+GP0 = loadBase();                              % models/grid_settings.json, transmission level
 Sb = 100;
 ST = grid_settings('load');
 net = israel_grid('2025');
@@ -55,6 +60,12 @@ if isfield(ST, 'added') && (isstruct(ST.added) || iscell(ST.added))
         if any(strcmp(GP0.bus, e0.name)), ADD(end+1, 1) = e0; end %#ok<AGROW>
     end
 end
+DIST = repmat(gp_dist_defaults(struct('station', 'x')), 0, 1);   % distribution settings
+if isfield(ST, 'dist') && (isstruct(ST.dist) || iscell(ST.dist))
+    A = ST.dist; if iscell(A), A = [A{:}]; end
+    for qa = 1:numel(A), DIST(end+1, 1) = gp_dist_defaults(A(qa), GP0); end %#ok<AGROW>
+end
+GD = []; drow = []; hd = [];                   % GP with distribution, selected row, map dots
 TY = {'load', 'gen', 'renew', 'storage'};
 TYL = {'Consumer (load)', 'Source - conventional', 'Source - renewable (solar / wind)', 'Storage (battery)'};
 inc0 = {};
@@ -88,6 +99,20 @@ tbl = uitable(gl, 'CellEditCallback', @cellEdit, 'RowName', {});
 pt = uitab(tg, 'Title', 'Lines and transformers');
 gt = uigridlayout(pt, [1 1]);
 tbr = uitable(gt, 'CellEditCallback', @branchEdit, 'RowName', {});
+tdt = uitab(tg, 'Title', 'Distribution (MV / LV)');
+gd = uigridlayout(tdt, [4 1]); gd.RowHeight = {30, '1.3x', 22, '1x'};
+gdb = uigridlayout(gd, [1 5]); gdb.ColumnWidth = {90, 90, 190, 90, '1x'}; gdb.Padding = [0 0 0 0];
+uibutton(gdb, 'Text', 'All on', 'ButtonPushedFcn', @(~,~) distAll('on'));
+uibutton(gdb, 'Text', 'All off', 'ButtonPushedFcn', @(~,~) distAll('off'));
+uibutton(gdb, 'Text', 'On for included stations', 'ButtonPushedFcn', @(~,~) distAll('sel'));
+uibutton(gdb, 'Text', 'Defaults', 'ButtonPushedFcn', @(~,~) distAll('defaults'), ...
+    'Tooltip', 'Distribution parameters of every station back to their defaults (off)');
+uilabel(gdb, 'Text', ['  Tick ''Take part'' to model the distribution network below a 161 kV ' ...
+    'station (its demand moves down to MV / LV).'], 'WordWrap', 'on');
+tdi = uitable(gd, 'RowName', {}, 'CellEditCallback', @distEdit, ...
+    'CellSelectionCallback', @(~,ev) distRow(ev));
+ldet = uilabel(gd, 'Text', 'Select a station to see its distribution elements', 'FontWeight', 'bold');
+tde = uitable(gd, 'RowName', {});
 ta = uitab(tg, 'Title', 'Add element (consumer / source / storage)');
 gaa = uigridlayout(ta, [3 1]); gaa.RowHeight = {205, 30, '1x'};
 gf = uigridlayout(gaa, [6 4]); gf.ColumnWidth = {165, '1x', 150, '1x'}; gf.Padding = [0 0 0 0];
@@ -266,6 +291,8 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         S.bus.has_src = logical(GP0.has_src(:));
         S.branch = struct('name', {GP0.branch(:)}, 'in_service', logical(GP0.in_service(:)), ...
             'trip_s', GP0.trip_s(:));
+        S.dist = [];
+        if ~isempty(DIST), S.dist = DIST; end
         S.added = [];
         if ~isempty(ADD)
             for q = 1:numel(ADD)                 % P / Q may have been edited in the table
@@ -296,9 +323,8 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         if ~strcmp(uiconfirm(fig, 'Forget all edits made here and return to models/IsraelGrid_params.m?', ...
                 'Defaults', 'Options', {'Defaults', 'Cancel'}, 'DefaultOption', 2), 'Defaults'), return; end
         grid_settings('reset');
-        ADD = ADD([]);
-        evalin('base', 'IsraelGrid_params;');
-        GP0 = evalin('base', 'GP');
+        ADD = ADD([]); DIST = DIST([]);
+        GP0 = loadBase();
         setupGP(GP0.bus); drawMap();
         say('Back to the defaults of models/IsraelGrid_params.m (settings file deleted).');
         loadflow(false);
@@ -321,7 +347,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         end
     end
     function drawMap()
-        delete(gx.Children);
+        delete(gx.Children); hd = [];
         hl = gobjects(nl, 1);
         for k = 1:nl
             f = GP0.from(k); t = GP0.to(k);
@@ -469,8 +495,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         keepSel = GP0.bus(sel);
         ADD = ADD(~ismember({ADD.name}, gone)); arow = [];
         saveSettings();                          % then rebuild GP from the saved state
-        evalin('base', 'IsraelGrid_params;');
-        GP0 = evalin('base', 'GP');
+        GP0 = loadBase();
         setupGP(keepSel); drawMap();
         say(['Removed ' strjoin(gone, ', ') ' - press Build model.']);
         changed(true);
@@ -555,12 +580,185 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             ADD(q).name, la, lo, strjoin(msg, ', ')));
         changed(true);
     end
+    % ------------------------------------------------ distribution network
+    function G = loadBase()
+        % IsraelGrid_params (with the saved edits) without the distribution network:
+        % the GUI edits the transmission level and adds the distribution itself
+        setappdata(0, 'grid_settings_nodist', true);
+        cl = onCleanup(@() rmappdata(0, 'grid_settings_nodist'));
+        evalin('base', 'IsraelGrid_params;');
+        G = evalin('base', 'GP');
+    end
+    function c = distCand()
+        % 161 kV-level stations with demand (incl. added consumers)
+        c = find(GP0.kv(:) >= 60 & GP0.kv(:) < 300 & GP0.Pload_MW(:) > 0);
+    end
+    function d = dget(st)
+        d = [];
+        if ~isempty(DIST), d = DIST(find(strcmp({DIST.station}, st), 1)); end
+        if isempty(d), d = gp_dist_defaults(struct('station', st), GP0); end
+    end
+    function dset(d)
+        k = [];
+        if ~isempty(DIST), k = find(strcmp({DIST.station}, d.station), 1); end
+        if isempty(k), DIST(end+1, 1) = d; else, DIST(k) = d; end
+    end
+    function on = distOn()
+        % stations whose distribution takes part (enabled, included, with demand)
+        on = {};
+        for q = 1:numel(DIST)
+            i = find(strcmp(GP0.bus, DIST(q).station), 1);
+            if DIST(q).enabled && ~isempty(i) && sel(i) && GP0.Pload_MW(i) > 0 ...
+                    && GP0.kv(i) >= 60 && GP0.kv(i) < 300
+                on{end+1} = DIST(q).station; %#ok<AGROW>
+            end
+        end
+    end
+    function [G, nms] = withDist()
+        % GP0 + distribution of the participating stations, and the bus names taking part
+        on = distOn();
+        G = GP0; nms = GP0.bus(sel);
+        if isempty(on), GD = G; return; end
+        D = DIST(ismember({DIST.station}, on));
+        [G, inf0] = gp_distribution(GP0, D);
+        for q = 1:numel(inf0), nms = [nms; inf0(q).buses(:)]; end %#ok<AGROW>
+        GD = G;
+    end
+    function distAll(mode)
+        c = distCand();
+        if strcmp(mode, 'defaults'), DIST = DIST([]); changed(true); return; end
+        for q = c(:)'
+            d = dget(GP0.bus{q});
+            switch mode
+                case 'on',  d.enabled = true;
+                case 'off', d.enabled = false;
+                case 'sel', d.enabled = sel(q);
+            end
+            dset(d);
+        end
+        say(sprintf('Distribution: %d station(s) take part.', numel(distOn())));
+        changed(true);
+    end
+    function distRow(ev)
+        if isempty(ev.Indices), return; end
+        drow = ev.Indices(1, 1); refresh();
+    end
+    function distEdit(~, ev)
+        c = distCand(); r = ev.Indices(1); col = ev.Indices(2); v = ev.NewData;
+        if r > numel(c), return; end
+        d = dget(GP0.bus{c(r)});
+        if col == 1
+            d.enabled = logical(v);
+        else
+            if ischar(v) || isstring(v), v = str2double(v); end
+            if ~isscalar(v) || ~isfinite(v), say('Not a number - edit ignored.'); refresh(); return; end
+            fl = {5, 'mv_kv', 1; 6, 'n_dc', 1; 7, 'feeder_km', 1; 8, 'feeder_MW', 1; ...
+                  9, 'mv_share', 0.01; 10, 'cap_share', 0.01};
+            m = find([fl{:, 1}] == col, 1);
+            if isempty(m), return; end
+            d.(fl{m, 2}) = v*fl{m, 3};
+        end
+        d0 = d; d = gp_dist_defaults(d, GP0);         % limits
+        if ~isequal(d0, d), say('Value limited to its allowed range.'); end
+        dset(d);
+        say(sprintf('Distribution %s: %s', d.station, ternary(d.enabled, sprintf( ...
+            '%g kV, %d centres, feeders %g km / %g MW, MV %g %%, capacitors %g %% of Q', d.mv_kv, ...
+            d.n_dc, d.feeder_km, d.feeder_MW, 100*d.mv_share, 100*d.cap_share), 'off')));
+        drow = r;
+        changed(true);
+    end
+    function refreshDist(ru, rnd)
+        c = distCand(); nc = numel(c);
+        T = cell(nc, 14);
+        Vlf = containers.Map('KeyType', 'char', 'ValueType', 'double');
+        if ~isempty(LF), for q = 1:numel(LF.bus), Vlf(LF.bus{q}) = LF.V_pu(q); end, end
+        for r = 1:nc
+            i = c(r); st = GP0.bus{i}; d = dget(st);
+            P = GP0.Pload_MW(i); Q = GP0.Qload_MVAr(i); n = d.n_dc;
+            Pl = (1 - d.mv_share)*P/n; Ql = (1 - d.mv_share)*Q/n;
+            units630 = n*max(1, ceil(hypot(Pl, Ql)/(0.7*0.63)));
+            vmin = NaN;
+            for j = 1:n
+                key = sprintf('%s_LV%d', st, j);
+                if isKey(Vlf, key), vmin = min([vmin, Vlf(key)], [], 'omitnan'); end
+            end
+            vs = ''; if ~isnan(vmin), vs = num2str(rnd(ternary(ru, vmin*d.lv_kv, vmin), 3)); end
+            T(r, :) = {d.enabled, st, reg{i}, rnd(P/ternary(ru, 1, Sb), 1 + 3*~ru), d.mv_kv, n, ...
+                d.feeder_km, d.feeder_MW, rnd(100*d.mv_share, 1), rnd(100*d.cap_share, 1), ...
+                75*max(1, ceil(hypot(P, Q)/(0.7*75))), units630, ...
+                round((1 - d.mv_share)*P*1e3/4.4), vs};
+        end
+        tdi.Data = T;
+        [tdi.ColumnName, tdi.ColumnWidth] = headers({'Take part', 'Station', 'Region', ...
+            ['Demand' ternary(ru, ' [MW]', ' [pu]')], 'MV [kV]', 'Centres', 'Feeder [km]', ...
+            'Feeder cap. [MW]', 'MV consumers [%]', 'Capacitors [% of Q]', 'HV/MV [MVA]', ...
+            'MV/LV units [630 kVA]', 'LV consumers (approx.)', ['V LV min' ternary(ru, ' [kV]', ' [pu]')]}, ...
+            [50, 85, 55, 60, 45, 50, 50, 55, 70, 70, 55, 70, 75, 60]);
+        tdi.ColumnEditable = [true false(1, 3) true(1, 6) false(1, 4)];
+        % map: dots of the distribution buses in the load flow
+        dm = [];
+        if ~isempty(LF) && isfield(LF, 'lat'), dm = ~ismember(LF.bus, GP0.bus); end
+        if any(dm)
+            Cd = interp1([0.9; 1.0; 1.1], [0.2 0.2 1; 0.1 0.75 0.1; 1 0.2 0.1], min(max(LF.V_pu(dm), 0.9), 1.1));
+            if isempty(hd) || ~isgraphics(hd)
+                hd = geoscatter(gx, LF.lat(dm), LF.lon(dm), 18, Cd, 'filled', 'MarkerEdgeColor', [0.3 0.3 0.3], ...
+                    'PickableParts', 'none');
+            else
+                set(hd, 'LatitudeData', LF.lat(dm), 'LongitudeData', LF.lon(dm), 'CData', Cd);
+            end
+        elseif ~isempty(hd) && isgraphics(hd)
+            set(hd, 'LatitudeData', NaN, 'LongitudeData', NaN, 'CData', [0 0 0]);
+        end
+        % elements of the selected station
+        if isempty(drow) || drow > nc
+            tde.Data = {}; ldet.Text = 'Select a station to see its distribution elements'; return
+        end
+        st = GP0.bus{c(drow)}; d = dget(st);
+        d1 = d; d1.enabled = true;
+        G = gp_distribution(GP0, d1);
+        nmz = gp_dist_names(st, d.n_dc);
+        E = cell(0, 7);
+        pu = @(x) rnd(x/ternary(ru, 1, Sb), 1 + 3*~ru);
+        for nm = [nmz.buses(1), nmz.branches(1), reshape([nmz.branches(2:1+d.n_dc); ...
+                nmz.buses(2:1+d.n_dc); nmz.branches(2+d.n_dc:end); nmz.buses(2+d.n_dc:end)], 1, [])]
+            b = find(strcmp(G.bus, nm{1}), 1); k = find(strcmp(G.branch, nm{1}), 1);
+            if ~isempty(b)
+                v = ''; if isKey(Vlf, nm{1}), v = num2str(rnd(ternary(ru, Vlf(nm{1})*G.kv(b), Vlf(nm{1})), 3)); end
+                if endsWith(nm{1}, '_MV'), kind = 'MV busbar';
+                elseif contains(nm{1}, '_DC'), kind = sprintf('Distribution centre (MV consumers, %s capacitors)', ...
+                        [num2str(pu(G.shunt_MVAr(b))) ternary(ru, ' MVAr', ' pu')]);
+                else, kind = 'LV consumers'; end
+                E(end+1, :) = {nm{1}, kind, num2str(G.kv(b)), '', pu(G.Pload_MW(b)), pu(G.Qload_MVAr(b)), v}; %#ok<AGROW>
+            elseif ~isempty(k)
+                kvs = sprintf('%g/%g', G.kv(G.from(k)), G.kv(G.to(k)));
+                if G.is_trafo(k) && G.kv(G.to(k)) < 1
+                    kind = 'MV/LV transformers'; rt = sprintf('%d x 630 kVA', round(G.Sn_MVA(k)/0.63));
+                elseif G.is_trafo(k)
+                    kind = 'HV/MV transformers'; rt = sprintf('%d x 75 MVA', round(G.Sn_MVA(k)/75));
+                else
+                    kind = 'MV feeders'; kvs = sprintf('%g', G.kv(G.from(k)));
+                    rt = sprintf('%d x %g km', round(0.15/G.R_ohm_km(k)), G.len_km(k));
+                end
+                E(end+1, :) = {nm{1}, kind, kvs, rt, '', '', ''}; %#ok<AGROW>
+            end
+        end
+        tde.Data = E;
+        [tde.ColumnName, tde.ColumnWidth] = headers({'Element', 'Kind', 'kV', 'Size', ...
+            ['P' ternary(ru, ' [MW]', ' [pu]')], ['Q' ternary(ru, ' [MVAr]', ' [pu]')], ...
+            ['V' ternary(ru, ' [kV]', ' [pu]')]}, [95, 300, 55, 110, 60, 60, 60]);
+        ldet.Text = sprintf('Distribution elements of %s%s', st, ...
+            ternary(d.enabled && any(strcmp(distOn(), st)), '', ' (not taking part - shown for preview)'));
+    end
     function s = sig()
         % what fixes the block structure of the model
         ld = GP0.Pload_MW(:) > 0 | GP0.shunt_MVAr(:) > 0;
         tr = GP0.trip_s(:) < 1e5;
         s = sprintf('%d', [sel(:); logical(GP0.has_src(:)); ld; logical(GP0.in_service(:)); tr]);
         s = [s dbrk.Value];
+        on = distOn();                           % distribution: stations and centres
+        for q = 1:numel(on)
+            d = dget(on{q}); s = [s sprintf('|%s%d', on{q}, d.n_dc)]; %#ok<AGROW>
+        end
     end
     function mapClick(~, ev)
         p = ev.IntersectionPoint;
@@ -584,7 +782,8 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         LF = []; info = [];
         if any(sel)
             try
-                [LF, info] = gp_subset(GP0, sel, true);
+                [G, nms] = withDist();
+                [LF, info] = gp_subset(G, nms, true);
                 if verbose
                     say(sprintf('Load flow: %d buses, swing %s %.0f MW, losses %.0f MW, converged %d', ...
                         numel(LF.bus), info.slack, info.slack_MW, info.losses_MW, info.converged));
@@ -655,6 +854,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             ['P' up], ['Q' uq], ['V' vu], 'In model', 'Lat', 'Lon'}, ...
             [75, 170, 85, 40, 55, 60, 60, 60, 55, 70, 70]);
         tad.ColumnEditable = [false(1, 4) true false(1, 4) true true];
+        refreshDist(ru, rnd);
         % map colours: included -> voltage colour (or orange), excluded grey
         C = repmat([0.75 0.75 0.75], nb, 1);
         for i = find(sel)'
@@ -685,21 +885,25 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         else
             if ru, sw = sprintf('%.0f MW', info.slack_MW); lo = sprintf('%.0f MW', info.losses_MW);
             else, sw = sprintf('%.2f pu', info.slack_MW/Sb); lo = sprintf('%.3f pu', info.losses_MW/Sb); end
-            lstat.Text = sprintf('%d/%d stations | swing %s %s | losses %s | %s', nnz(act), nb, ...
+            nd = numel(LF.bus) - nnz(act);
+            lstat.Text = sprintf('%d/%d stations%s | swing %s %s | losses %s | %s', nnz(act), nb, ...
+                ternary(nd > 0, sprintf(' + %d distribution buses', nd), ''), ...
                 info.slack, sw, lo, ternary(info.converged, 'converged', 'NOT converged'));
         end
     end
     function build()
         if ~any(sel), say('Select at least one station.'); return; end
         busy(true); c = onCleanup(@() busy(false));
-        say(sprintf('Building %s with %d selected stations ...', ename.Value, nnz(sel)));
+        say(sprintf('Building %s with %d selected stations, distribution below %d ...', ...
+            ename.Value, nnz(sel), numel(distOn())));
         meas = {'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'};
         if cmeas.Value, meas = 'all'; end
         u = 'pu'; if strcmp(units, 'real'), u = 'kV'; end
         try
             saveSettings();
             evalin('base', 'IsraelGrid_params;');       % GP of the builder = saved settings
-            build_ee_grid_model('name', ename.Value, 'buses', GP0.bus(sel), 'units', u, ...
+            [~, nms] = withDist();
+            build_ee_grid_model('name', ename.Value, 'buses', nms, 'units', u, ...
                 'breakers', dbrk.Value, 'measure', meas, 'map', cmap.Value);
             builtSig = sig(); refresh();
             say(sprintf('Built %s (scopes in %s).', ename.Value, u));
@@ -730,6 +934,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     function results()
         try
             out = evalin('base', 'out');
+            evalin('base', 'IsraelGrid_params;');       % full GP incl. distribution
             u = 'pu'; if strcmp(units, 'real'), u = 'kV'; end
             plot_ee_map(out, 'units', u);
         catch err

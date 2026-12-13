@@ -11,7 +11,8 @@ function varargout = grid_settings(cmd, varargin)
 %   Pgen_MW, Pres_MW, Pstor_MW, Vset_pu, has_src;  per branch: in_service, trip_s;
 %   new elements added in the GUI (S.added: consumer / source / storage buses with
 %   their connecting line, see gp_add_element), and the simulation options of the
-%   GUI (stop time, units, model name, ...).
+%   GUI (stop time, units, model name, ...), and the distribution network below the
+%   161 kV substations (S.dist, see gp_distribution; applied last).
 %   models/IsraelGrid_params.m calls 'apply' before the load flow, so the
 %   Simscape model uses the same values on every run.  Without the file
 %   nothing changes.
@@ -40,14 +41,14 @@ end
 
 % ---------------------------------------------------------------------------
 function S = load_s(f)
-S = struct('bus', [], 'branch', [], 'sim', [], 'added', []);
+S = struct('bus', [], 'branch', [], 'sim', [], 'added', [], 'dist', []);
 if ~exist(f, 'file'), return; end
 try
     J = jsondecode(fileread(f));
 catch err
     warning('grid_settings: %s unreadable (%s) - ignored.', f, err.message); return
 end
-for k = {'bus', 'branch', 'sim', 'saved', 'added'}
+for k = {'bus', 'branch', 'sim', 'saved', 'added', 'dist'}
     if isfield(J, k{1}), S.(k{1}) = J.(k{1}); end
 end
 for k = {'bus', 'branch'}                    % names always a cell column
@@ -93,5 +94,11 @@ if isstruct(S.branch) && isfield(S.branch, 'name')
 end
 if isstruct(S.sim) && isfield(S.sim, 'stop_s') && isscalar(S.sim.stop_s)
     GP.stop_s = S.sim.stop_s;
+end
+% distribution network last: it moves the (edited) station demand down to MV / LV.
+% grid_gui works on the transmission level and sets 'grid_settings_nodist'.
+nodist = isappdata(0, 'grid_settings_nodist') && getappdata(0, 'grid_settings_nodist');
+if ~nodist && isfield(S, 'dist') && (isstruct(S.dist) || iscell(S.dist))
+    GP = gp_distribution(GP, S.dist);
 end
 end
