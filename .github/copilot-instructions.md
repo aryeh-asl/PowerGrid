@@ -37,7 +37,10 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
 ## Status / next steps
 - With the magnetizing branch, 6 and 10 buses simulate in R2026b (10 buses: compile 15 s, init 8 s, exec 1 s).
   Transformer saturation enum in R2026b: ee.enum.transformer_saturation.exclude/include.
-- Next: check voltage amplitudes (last-cycle per-phase, pu) printed by run_ee_grid, then
-  `run_ee_grid('ladder',[20 40],'timeout',900)`, then the full model (`run_ee_grid('rebuild',true)`).
+- 20 buses (130 blocks) VALIDATED in R2026b: compile 35 s, init 19 s, exec 12 s per 0.2 s simulated;
+  last-cycle voltages balanced, HAD400 1.045 pu (load flow 1.030), HAIFA 1.037 (1.010) - partial net, ok.
+  Start-up transient visible in the first cycle (zero start). MATLAB reached 8.6 GB, 1.8 GB RAM free.
+- Next: full model in a fresh MATLAB: `out = run_ee_grid('rebuild', true, 'timeout', 1800);`
+  then open a PR to main.
 - MATLAB on the user's machine uses ~5-6 GB; a 20-bus compile once crashed MATLAB (cause not yet known).
 - Active branch: `claude/vibrant-wozniak-vyb33j` (not yet merged to `main`).
