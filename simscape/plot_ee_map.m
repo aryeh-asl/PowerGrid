@@ -9,7 +9,9 @@ function fig = plot_ee_map(out, varargin)
 %   sensor (build_ee_grid_model 'measure', e.g. 'all') are coloured by their
 %   voltage amplitude [pu of rated], computed over one 50 Hz cycle; the slider
 %   or the Play button moves through the simulation.  Lines that a breaker has
-%   opened (GP.trip_s earlier than the shown time) turn grey.
+%   opened (GP.trip_s earlier than the shown time) turn grey; branches that are not
+%   in the simulated model (partial 'nbus' models) are dotted grey.  Labels:
+%   400 kV buses to the left of the point (dark red), 161 kV to the right (blue).
 o = struct('basemap', 'streets-light', 'vlim', [0.9 1.1], 'step', 0.005);
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k+1}; end
 GP = evalin('base', 'GP');
@@ -39,10 +41,23 @@ gx = geoaxes(fig, 'Position', [0.08 0.14 0.84 0.82]);
 try, geobasemap(gx, o.basemap); catch, geobasemap(gx, 'landcover'); end
 hold(gx, 'on');
 nl = numel(GP.branch); hl = gobjects(nl, 1);
+% branches that exist in the simulated model (partial models: 'nbus')
+inmdl = true(nl, 1);
+try
+    mdl = out.SimulationMetadata.ModelInfo.ModelName;
+    if bdIsLoaded(mdl)
+        for k = 1:nl
+            bn = regexprep(GP.branch{k}, '[^A-Za-z0-9_\-]', '_');
+            inmdl(k) = ~isempty(find_system(mdl, 'SearchDepth', 1, 'Name', bn));
+        end
+    end
+catch
+end
 for k = 1:nl
     f = bi(GP.bus{GP.from(k)}); t = bi(GP.bus{GP.to(k)});
     if isempty(f) || isempty(t) || ~GP.in_service(k), continue; end
-    if GP.is_trafo(k), c = [0.4 0.4 0.4]; ls = '--'; w = 1.5;
+    if ~inmdl(k), c = [0.7 0.7 0.7]; ls = ':'; w = 1;          % not in this model
+    elseif GP.is_trafo(k), c = [0.4 0.4 0.4]; ls = '--'; w = 1.5;
     elseif GP.kv(GP.from(k)) >= 300, c = [0.85 0.1 0.1]; ls = '-'; w = 2.5;
     else, c = [0.1 0.3 0.85]; ls = '-'; w = 1.5; end
     hl(k) = geoplot(gx, lat([f t]), lon([f t]), ls, 'Color', c, 'LineWidth', w, 'UserData', c);
@@ -51,7 +66,13 @@ geoscatter(gx, lat, lon, 18, [0.3 0.3 0.3], 'filled');
 hs = geoscatter(gx, lat(vb), lon(vb), 110, VA(end, :)', 'filled', 'MarkerEdgeColor', 'k');
 txt = gobjects(numel(v), 1);
 for k = 1:numel(v)
-    txt(k) = text(gx, lat(vb(k)), lon(vb(k)) + 0.04, '', 'FontSize', 8, 'FontWeight', 'bold');
+    % 400 kV labels to the left, 161 kV to the right (they share sites)
+    if GP.kv(strcmp(GP.bus, v{k}(3:end))) >= 300
+        txt(k) = text(gx, lat(vb(k)), lon(vb(k)) - 0.04, '', 'FontSize', 7, ...
+            'HorizontalAlignment', 'right', 'Color', [0.6 0 0]);
+    else
+        txt(k) = text(gx, lat(vb(k)), lon(vb(k)) + 0.04, '', 'FontSize', 7, 'Color', [0 0.15 0.5]);
+    end
 end
 colormap(gx, turbo); clim(gx, o.vlim);
 cb = colorbar(gx); cb.Label.String = 'Voltage amplitude [pu]';
@@ -72,7 +93,7 @@ show(numel(tg));
             txt(kk).String = sprintf('%s %.3f', v{kk}(3:end), VA(j, kk));
         end
         for kk = 1:nl
-            if isgraphics(hl(kk))
+            if isgraphics(hl(kk)) && inmdl(kk)
                 if GP.trip_s(kk) <= tg(j), hl(kk).Color = [0.75 0.75 0.75];
                 else, hl(kk).Color = hl(kk).UserData; end
             end
