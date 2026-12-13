@@ -157,7 +157,8 @@ out = run_ee_grid;                   % מריץ ומודד זמנים (tic/toc) 
   שיש להם `trip_s` < 1e5 (ברירת המחדל `'breakers','trip'`; גם `'400'`, `'all'`, `'none'`) – כדי לנתק קו, קבעו לו
   `trip_s` ובנו מחדש; שנאים: `Two-Winding Transformer (Three-Phase)`; עומסים וקבלים: `Wye-Connected Load`;
   ייצור: `Voltage Source (Three-Phase)` מאחורי עכבת קצר; מדידת מתח (pu) בצמתים נבחרים עם Scope.
-- Solver Configuration במצב **Frequency and time** (מהיר כמו phasor), מתחיל ממצב יציב.
+- Solver Configuration במצב **Frequency and time** (מהיר כמו phasor). ברירת המחדל מתחילה מאפס (מעבר התחלתי
+  של עשרות ms), כי פתרון המצב היציב (`'steadystate',true`) לא התכנס ברשתות גדולות ב-R2026a.
 - **אותו קובץ פרמטרים** – `models/IsraelGrid_params.m`: עורכים את הטבלאות ולוחצים Run.
 - לשעה/תרחיש אחר: `build_ee_grid_model(net, R, d, hour)`.
 

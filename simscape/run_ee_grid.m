@@ -19,7 +19,7 @@ function out = run_ee_grid(varargin)
 %   crashes the last line of the file shows the stage it crashed in.
 %
 %   'ladder' builds and runs partial models of growing size (the first N buses
-%   around the swing bus, see build_ee_grid_model 'nbus'), stop time 0.05 s,
+%   around the swing bus, see build_ee_grid_model 'nbus'), stop time 0.2 s,
 %   to see how compile/initialization time and memory grow with the network.
 %   'timeout' (s) stops the simulation if it runs longer (default: none).
 %   'stop' overrides GP.stop_s for this run.
@@ -35,7 +35,7 @@ if ~isempty(o.ladder)
     logline('==== ladder %s ====', mat2str(o.ladder));
     out = cell(numel(o.ladder), 1);
     for n = o.ladder(:)'
-        stop = o.stop; if isempty(stop), stop = 0.05; end
+        stop = o.stop; if isempty(stop), stop = 0.2; end
         out{n == o.ladder} = run_one(sprintf('%s_%d', o.name, n), true, stop, o.timeout, ...
             [bopts {'nbus', n, 'open', false, 'save', false}]);
         bdclose(sprintf('%s_%d', o.name, n));
