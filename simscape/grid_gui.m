@@ -197,11 +197,13 @@ lwarn = place(uilabel(go, 'Text', '', 'FontWeight', 'bold', 'FontColor', [0.8 0 
 
 % actions + log
 pa = uipanel(g, 'Title', 'Actions'); pa.Layout.Row = 3; pa.Layout.Column = [1 2];
-ga = uigridlayout(pa, [1 8]); ga.ColumnWidth = {100, 100, 90, 100, 110, 140, 90, '1x'};
+ga = uigridlayout(pa, [1 9]); ga.ColumnWidth = {95, 95, 80, 95, 95, 100, 135, 80, '1x'};
 uibutton(ga, 'Text', 'Load flow', 'ButtonPushedFcn', @(~,~) loadflow(true));
 uibutton(ga, 'Text', 'Build model', 'ButtonPushedFcn', @(~,~) build());
 uibutton(ga, 'Text', 'Run', 'ButtonPushedFcn', @(~,~) runsim());
 uibutton(ga, 'Text', 'Results map', 'ButtonPushedFcn', @(~,~) results());
+uibutton(ga, 'Text', 'LV voltages', 'ButtonPushedFcn', @(~,~) lvplot(true), ...
+    'Tooltip', 'Low-voltage (0.4 kV) bus voltages along the simulation (distribution network)');
 uibutton(ga, 'Text', 'Save settings', 'ButtonPushedFcn', @(~,~) saveSettings(true));
 uibutton(ga, 'Text', 'Close other windows', 'ButtonPushedFcn', @(~,~) closeOthers(), ...
     'Tooltip', 'Close every figure / result window and hide the Simulink windows - this window stays');
@@ -959,6 +961,9 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             ename.Value, nnz(sel), numel(distOn())));
         meas = {'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'};
         if cmeas.Value, meas = 'all'; end
+        [~, nmsd] = withDist();                  % LV buses of the distribution: always measured
+        lvb = nmsd(~cellfun(@isempty, regexp(nmsd, '_LV\d+$', 'once')));
+        if iscell(meas), meas = [meas(:); lvb(:)]'; end
         u = 'pu'; if strcmp(units, 'real'), u = 'kV'; end
         try
             saveSettings();
@@ -988,6 +993,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             if isempty(out), say('Run failed - see results/ee_timing.txt.'); return; end
             say('Done - results in variable ''out''; times in results/ee_timing.txt.');
             results();
+            lvplot(false);
         catch err
             say(['Run failed: ' err.message]);
         end
@@ -1000,6 +1006,22 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             plot_ee_map(out, 'units', u);
         catch err
             say(['No results to show: ' err.message]);
+        end
+    end
+    function lvplot(verbose)
+        % LV voltages along the last simulation (only if the results have them)
+        try
+            out = evalin('base', 'out');
+            if ~verbose && ~any(~cellfun(@isempty, regexp(out.who, '^V_.*_LV\d+$', 'once'))), return; end
+            try                                  % GP of the simulated model (its load flow)
+                mn = out.SimulationMetadata.ModelInfo.ModelName;
+                if bdIsLoaded(mn), evalin('base', get_param(mn, 'InitFcn')); end
+            catch
+            end
+            u = 'pu'; if strcmp(units, 'real'), u = 'kV'; end
+            plot_lv_voltages(out, 'units', u);
+        catch err
+            if verbose, say(['LV voltages: ' err.message]); end
         end
     end
     function say(s)
