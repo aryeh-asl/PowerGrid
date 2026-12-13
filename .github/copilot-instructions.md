@@ -22,6 +22,9 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
     'steadystate' (false), 'nbus' N (connected partial model around the swing bus).
   - `run_ee_grid`: timed run (tic/toc per stage, crash-safe log `results/ee_timing.txt`),
     `run_ee_grid('ladder',[5 10 20])` = size test on partial models.
+  - `ee_map_xy` (Web Mercator canvas coords used for block placement), `ee_map_background`
+    (geobasemap image -> Simulink image annotation behind the blocks), `plot_ee_map(out)` (results on a map,
+    time slider). These three are NOT yet tested in MATLAB.
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 13 tests (also run in GNU Octave).
 

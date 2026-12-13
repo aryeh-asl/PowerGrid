@@ -37,12 +37,17 @@ function mdl = build_ee_grid_model(varargin)
 %   'steadystate' false (default) - start from zero and let the start-up transient
 %                 die out (tens of ms); true - Simscape first solves the steady
 %                 state (DoDC), which failed to converge on larger networks in R2026a
+%   'map'         true (default when the model is opened) - map of Israel behind the
+%                 blocks (EE_MAP_BACKGROUND); 'basemap' chooses it ('streets-light',
+%                 'topographic', 'satellite', 'landcover' = offline, ...)
+%   'measure'     bus names with a voltage sensor, or 'all'
 %   'nbus'        N - build only the first N buses reached from the swing bus
 %                 (breadth-first, so the part is connected) and the branches
 %                 between them; for size/memory tests (run_ee_grid 'ladder')
 t_build = tic;
 o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
            'formulation', 'freqtime', 'nbus', inf, 'steadystate', false, ...
+           'map', [], 'basemap', 'streets-light', ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -56,6 +61,8 @@ end
 evalin('base', 'IsraelGrid_params;');
 GP = evalin('base', 'GP');
 nb = numel(GP.bus); nl = numel(GP.branch);
+if ischar(o.measure) && strcmpi(o.measure, 'all'), o.measure = GP.bus; end
+if isempty(o.map), o.map = o.open; end
 keep = true(nb, 1);                          % 'nbus': connected subset around the swing bus
 if isfinite(o.nbus) && o.nbus < nb
     s0 = find(strcmp(GP.bus, GP.slack), 1); if isempty(s0), s0 = 1; end
@@ -97,14 +104,13 @@ set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1
     'PreLoadFcn', 'try, IsraelGrid_params; catch e, warning(e.message); end', ...
     'InitFcn', 'IsraelGrid_params');
 
-K = 1600;
 lat = zeros(nb,1); lon = zeros(nb,1);
 netb = israel_grid_coords();
 for i = 1:nb
     j = find(strcmp(netb.name, GP.bus{i}), 1);
     if isempty(j), lat(i) = 31.5; lon(i) = 34.9; else, lat(i) = netb.lat(j); lon(i) = netb.lon(j); end
 end
-pos = @(i) [(lon(i) - 34.2)*K, (33.4 - lat(i))*K];
+pos = @(i) round(ee_map_xy(lat(i), lon(i)));   % Web Mercator, matches the map image
 anchor = cell(nb,1);                         % {block handle, port label} of each bus node
     function [h] = add(lib, nm, p, w, hgt)
         h = add_block(lib, [mdl '/' nm], 'Position', [p(1) p(2) p(1)+w p(2)+hgt]);
@@ -270,6 +276,13 @@ else
     fprintf(2, ['%d parameter(s)/connection(s) could not be set - see results/ee_build_report.txt.\n' ...
         'Please run  ee_probe  and send results/ee_probe.txt.\n'], numel(report));
     fprintf('  %s\n', report{1:min(10, end)});
+end
+if o.map
+    try
+        ee_map_background(mdl, 'basemap', o.basemap);
+    catch err
+        fprintf(2, 'Map background skipped: %s\n', err.message);
+    end
 end
 try, set_param(mdl, 'ZoomFactor', 'FitSystem'); catch, end
 if o.save

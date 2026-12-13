@@ -52,6 +52,8 @@ PowerGrid/
 │   ├── ee_set.m / ee_connect.m    קביעת פרמטרים וחיבורים לפי תוויות
 │   ├── ee_probe.m                 תיעוד שמות הבלוקים בגרסה המותקנת
 │   ├── run_ee_grid.m              הרצה עם מדידת זמנים (tic/toc) לכל שלב
+│   ├── ee_map_background.m        מפת ישראל מאחורי הבלוקים במודל
+│   ├── plot_ee_map.m              תוצאות הסימולציה על מפה עם סרגל זמן
 │   ├── gp_powerflow.m             זרימת עומסים מקובץ הפרמטרים + אתחול מקורות
 │   └── export_grid_mdl.m          יצוא המודל לקובץ ‎.mdl
 ├── models/                    מודלים מוכנים: IsraelGrid.mdl, IsraelGridFrequency.mdl + קבצי פרמטרים
@@ -150,6 +152,11 @@ out = run_ee_grid;                   % מריץ ומודד זמנים (tic/toc) 
 `run_ee_grid` מדפיס זמן לכל שלב: בנייה, הידור (update diagram – יצירת המשוואות של Simscape), אתחול
 (מצב יציב) והרצה. אפשרויות: `run_ee_grid('stop',0.2,'timeout',600)`,
 `run_ee_grid('rebuild',true,'breakers','none','formulation','time')`.
+**על מפה:** הבלוקים ממוקמים לפי הקואורדינטות של התחנות (היטל Mercator), ומאחוריהם נוספת מפת ישראל
+(`ee_map_background`, ברירת מחדל כשהמודל נפתח; `'basemap','satellite'`/`'topographic'`; ללא אינטרנט – `'landcover'`).
+תוצאות הסימולציה על מפה עם סרגל זמן וכפתור Play: `plot_ee_map(out)`. למדידת מתח בכל הצמתים:
+`build_ee_grid_model('measure','all')`.
+
 הלוג נכתב ל-`results/ee_timing.txt` **לפני** כל שלב (כולל שימוש בזיכרון ב-Windows), כך שאם MATLAB קורס
 השורה האחרונה מראה איפה. מבחן גודל: `run_ee_grid('ladder',[5 10 20 40])` – בונה ומריץ רשתות חלקיות
 של 5/10/20/40 צמתים סביב חדרה ומודד זמן וזיכרון לכל אחת.
