@@ -1,0 +1,376 @@
+TY  - JOUR
+AU  - Stott, Brian
+AU  - Jardim, Jorge
+AU  - Alsaç, Ongun
+TI  - DC power flow revisited
+JO  - IEEE Transactions on Power Systems
+PY  - 2009
+VL  - 24
+IS  - 3
+SP  - 1290
+EP  - 1300
+DO  - 10.1109/TPWRS.2009.2021235
+ER  - 
+
+TY  - JOUR
+AU  - Tinney, William F.
+AU  - Hart, Clifford E.
+TI  - Power flow solution by Newton's method
+JO  - IEEE Transactions on Power Apparatus and Systems
+PY  - 1967
+VL  - PAS-86
+IS  - 11
+SP  - 1449
+EP  - 1460
+DO  - 10.1109/TPAS.1967.291823
+ER  - 
+
+TY  - JOUR
+AU  - Zimmerman, Ray D.
+AU  - Murillo-Sánchez, Carlos E.
+AU  - Thomas, Robert J.
+TI  - MATPOWER: Steady-state operations, planning, and analysis tools for power systems research and education
+JO  - IEEE Transactions on Power Systems
+PY  - 2011
+VL  - 26
+IS  - 1
+SP  - 12
+EP  - 19
+DO  - 10.1109/TPWRS.2010.2051168
+ER  - 
+
+TY  - BOOK
+AU  - Kundur, Prabha
+TI  - Power system stability and control
+PB  - McGraw-Hill
+CY  - New York
+PY  - 1994
+SN  - 9780070359581
+ER  - 
+
+TY  - BOOK
+AU  - Grainger, John J.
+AU  - Stevenson, William D.
+TI  - Power system analysis
+PB  - McGraw-Hill
+CY  - New York
+PY  - 1994
+SN  - 0070612935
+ER  - 
+
+TY  - BOOK
+AU  - Wood, Allen J.
+AU  - Wollenberg, Bruce F.
+AU  - Sheblé, Gerald B.
+TI  - Power generation, operation, and control
+ET  - 3rd
+PB  - Wiley
+CY  - Hoboken, NJ
+PY  - 2014
+SN  - 9780471790556
+ER  - 
+
+TY  - BOOK
+AU  - Schweppe, Fred C.
+AU  - Caramanis, Michael C.
+AU  - Tabors, Richard D.
+AU  - Bohn, Roger E.
+TI  - Spot pricing of electricity
+PB  - Kluwer Academic Publishers
+CY  - Boston
+PY  - 1988
+SN  - 9780898382600
+ER  - 
+
+TY  - JOUR
+AU  - Carpentier, J.
+TI  - Contribution à l'étude du dispatching économique
+JO  - Bulletin de la Société Française des Électriciens
+PY  - 1962
+VL  - 3
+IS  - 8
+SP  - 431
+EP  - 447
+ER  - 
+
+TY  - JOUR
+AU  - Litvinov, Eugene
+TI  - Design and operation of the locational marginal prices-based electricity markets
+JO  - IET Generation, Transmission & Distribution
+PY  - 2010
+VL  - 4
+IS  - 3
+SP  - 315
+EP  - 323
+DO  - 10.1049/iet-gtd.2009.0046
+ER  - 
+
+TY  - JOUR
+AU  - Gayme, Dennice
+AU  - Topcu, Ufuk
+TI  - Optimal power flow with large-scale storage integration
+JO  - IEEE Transactions on Power Systems
+PY  - 2013
+VL  - 28
+IS  - 2
+SP  - 709
+EP  - 717
+DO  - 10.1109/TPWRS.2012.2212286
+ER  - 
+
+TY  - JOUR
+AU  - Poncelet, Kris
+AU  - Delarue, Erik
+AU  - Six, Daan
+AU  - Duerinck, Jan
+AU  - D'haeseleer, William
+TI  - Impact of the level of temporal and operational detail in energy-system planning models
+JO  - Applied Energy
+PY  - 2016
+VL  - 162
+SP  - 631
+EP  - 643
+DO  - 10.1016/j.apenergy.2015.10.100
+ER  - 
+
+TY  - RPRT
+AU  - Denholm, Paul
+AU  - O'Connell, Matthew
+AU  - Brinkman, Gregory
+AU  - Jorgenson, Jennie
+TI  - Overgeneration from solar energy in California: A field guide to the duck chart
+PB  - National Renewable Energy Laboratory
+CY  - Golden, CO
+PY  - 2015
+M1  - NREL/TP-6A20-65023
+ER  - 
+
+TY  - RPRT
+AU  - Cole, Wesley
+AU  - Karmakar, Akash
+TI  - Cost projections for utility-scale battery storage: 2023 update
+PB  - National Renewable Energy Laboratory
+CY  - Golden, CO
+PY  - 2023
+M1  - NREL/TP-6A40-85332
+ER  - 
+
+TY  - RPRT
+AU  - Short, Walter
+AU  - Packey, Daniel J.
+AU  - Holt, Thomas
+TI  - A manual for the economic evaluation of energy efficiency and renewable energy technologies
+PB  - National Renewable Energy Laboratory
+CY  - Golden, CO
+PY  - 1995
+M1  - NREL/TP-462-5173
+ER  - 
+
+TY  - JOUR
+AU  - Buller, F. H.
+AU  - Woodrow, C. A.
+TI  - Load factor—equivalent hour values compared
+JO  - Electrical World
+PY  - 1928
+VL  - 92
+IS  - 2
+SP  - 59
+EP  - 60
+ER  - 
+
+TY  - BOOK
+AU  - Arrillaga, Jos
+TI  - High voltage direct current transmission
+ET  - 2nd
+PB  - Institution of Electrical Engineers
+CY  - London
+PY  - 1998
+SN  - 0852969414
+ER  - 
+
+TY  - JOUR
+AU  - Flourentzou, Nikolas
+AU  - Agelidis, Vassilios G.
+AU  - Demetriades, Georgios D.
+TI  - VSC-based HVDC power transmission systems: An overview
+JO  - IEEE Transactions on Power Electronics
+PY  - 2009
+VL  - 24
+IS  - 3
+SP  - 592
+EP  - 602
+DO  - 10.1109/TPEL.2008.2008441
+ER  - 
+
+TY  - JOUR
+AU  - Braess, Dietrich
+TI  - Über ein Paradoxon aus der Verkehrsplanung
+JO  - Unternehmensforschung
+PY  - 1968
+VL  - 12
+SP  - 258
+EP  - 268
+DO  - 10.1007/BF01918335
+ER  - 
+
+TY  - JOUR
+AU  - Witthaut, Dirk
+AU  - Timme, Marc
+TI  - Braess's paradox in oscillator networks, desynchronization and power outage
+JO  - New Journal of Physics
+PY  - 2012
+VL  - 14
+IS  - 8
+SP  - 083036
+DO  - 10.1088/1367-2630/14/8/083036
+ER  - 
+
+TY  - JOUR
+AU  - Elgerd, Olle I.
+AU  - Fosha, Charles E.
+TI  - Optimum megawatt-frequency control of multiarea electric energy systems
+JO  - IEEE Transactions on Power Apparatus and Systems
+PY  - 1970
+VL  - PAS-89
+IS  - 4
+SP  - 556
+EP  - 563
+DO  - 10.1109/TPAS.1970.292602
+ER  - 
+
+TY  - BOOK
+AU  - Bevrani, Hassan
+TI  - Robust power system frequency control
+ET  - 2nd
+PB  - Springer
+CY  - Cham
+PY  - 2014
+DO  - 10.1007/978-3-319-07278-4
+ER  - 
+
+TY  - JOUR
+AU  - Ulbig, Andreas
+AU  - Borsche, Theodor S.
+AU  - Andersson, Göran
+TI  - Impact of low rotational inertia on power system stability and operation
+JO  - IFAC Proceedings Volumes
+PY  - 2014
+VL  - 47
+IS  - 3
+SP  - 7290
+EP  - 7297
+DO  - 10.3182/20140824-6-ZA-1003.02615
+ER  - 
+
+TY  - CPAPER
+AU  - Milano, Federico
+AU  - Dörfler, Florian
+AU  - Hug, Gabriela
+AU  - Hill, David J.
+AU  - Verbič, Gregor
+TI  - Foundations and challenges of low-inertia systems
+T2  - 2018 Power Systems Computation Conference (PSCC)
+CY  - Dublin
+PY  - 2018
+SP  - 1
+EP  - 25
+DO  - 10.23919/PSCC.2018.8450880
+ER  - 
+
+TY  - JOUR
+AU  - Fernández-Guillamón, Ana
+AU  - Gómez-Lázaro, Emilio
+AU  - Muljadi, Eduard
+AU  - Molina-García, Ángel
+TI  - Power systems with high renewable energy sources: A review of inertia and frequency control strategies over time
+JO  - Renewable and Sustainable Energy Reviews
+PY  - 2019
+VL  - 115
+SP  - 109369
+DO  - 10.1016/j.rser.2019.109369
+ER  - 
+
+TY  - BOOK
+AU  - Butcher, J. C.
+TI  - Numerical methods for ordinary differential equations
+ET  - 3rd
+PB  - Wiley
+CY  - Chichester
+PY  - 2016
+DO  - 10.1002/9781119121534
+ER  - 
+
+TY  - JOUR
+AU  - Huangfu, Qi
+AU  - Hall, J. A. Julian
+TI  - Parallelizing the dual revised simplex method
+JO  - Mathematical Programming Computation
+PY  - 2018
+VL  - 10
+IS  - 1
+SP  - 119
+EP  - 142
+DO  - 10.1007/s12532-017-0130-5
+ER  - 
+
+TY  - COMP
+AU  - Makhorin, Andrew
+TI  - GNU Linear Programming Kit (GLPK)
+PB  - Free Software Foundation
+UR  - https://www.gnu.org/software/glpk/
+Y2  - 2026/12/13
+ER  - 
+
+TY  - COMP
+AU  - Eaton, John W.
+AU  - Bateman, David
+AU  - Hauberg, Søren
+AU  - Wehbring, Rik
+TI  - GNU Octave: A high-level interactive language for numerical computations
+UR  - https://octave.org/doc/
+Y2  - 2026/12/13
+ER  - 
+
+TY  - ELEC
+AU  - MathWorks
+TI  - Simscape Electrical documentation
+PB  - The MathWorks, Inc.
+CY  - Natick, MA
+UR  - https://www.mathworks.com/help/sps/
+Y2  - 2026/12/13
+ER  - 
+
+TY  - ELEC
+AU  - MathWorks
+TI  - Optimization Toolbox documentation: linprog
+PB  - The MathWorks, Inc.
+CY  - Natick, MA
+UR  - https://www.mathworks.com/help/optim/ug/linprog.html
+Y2  - 2026/12/13
+ER  - 
+
+TY  - GOVDOC
+AU  - Government of Israel
+TI  - Government Resolution No. 465: Advancing renewable energy in the electricity sector (target of 30% by 2030)
+PB  - Prime Minister's Office
+CY  - Jerusalem
+PY  - 2020
+Y2  - 2026/12/13
+ER  - 
+
+TY  - ELEC
+AU  - Israel Electricity Authority
+TI  - Annual reports on the state of the electricity sector
+PB  - Israel Electricity Authority
+CY  - Jerusalem
+UR  - https://www.gov.il/he/departments/electricity_authority
+Y2  - 2026/12/13
+ER  - 
+
+TY  - ELEC
+AU  - Noga – Israel Independent System Operator Ltd.
+TI  - System data and publications
+PB  - Noga – Israel Independent System Operator
+UR  - https://www.noga-iso.co.il/
+Y2  - 2026/12/13
+ER  - 
