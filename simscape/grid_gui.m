@@ -70,7 +70,7 @@ BF = {'Pload_MW', 'Load P', 1; 'Qload_MVAr', 'Load Q', 1; 'shunt_MVAr', 'Cap.', 
 % ---------------------------------------------------------------- layout
 fig = uifigure('Name', 'Israel grid - stations, loads and generation', 'Position', [40 40 1440 840]);
 g = uigridlayout(fig, [3 2]);
-g.RowHeight = {'1x', 120, 90}; g.ColumnWidth = {'1.5x', '1x'};
+g.RowHeight = {'1x', 160, 90}; g.ColumnWidth = {'1.5x', '1x'};
 
 tg = uitabgroup(g); tg.Layout.Row = 1; tg.Layout.Column = 1;
 pl = uitab(tg, 'Title', 'Substations (loads, generation)');
@@ -89,31 +89,35 @@ pt = uitab(tg, 'Title', 'Lines and transformers');
 gt = uigridlayout(pt, [1 1]);
 tbr = uitable(gt, 'CellEditCallback', @branchEdit, 'RowName', {});
 ta = uitab(tg, 'Title', 'Add element (consumer / source / storage)');
-gaa = uigridlayout(ta, [3 1]); gaa.RowHeight = {170, 30, '1x'};
-gf = uigridlayout(gaa, [5 4]); gf.ColumnWidth = {110, '1x', 150, '1x'}; gf.Padding = [0 0 0 0];
-uilabel(gf, 'Text', 'Type');
-dtyp = uidropdown(gf, 'Items', TYL, 'ItemsData', TY, 'Value', 'storage', ...
-    'ValueChangedFcn', @(~,~) addLabels(true));
-uilabel(gf, 'Text', 'Name');
-enam = uieditfield(gf, 'Value', '');
-uilabel(gf, 'Text', 'Connected to');
-dcon = uidropdown(gf, 'Items', GP0.bus, 'ValueChangedFcn', @(~,~) addLength());
-uilabel(gf, 'Text', 'Line length [km]');
-elen = uieditfield(gf, 'numeric', 'Value', 5, 'Limits', [0.1 500]);
-lP = uilabel(gf, 'Text', 'P');
-eP = uieditfield(gf, 'numeric', 'Value', 0);
-lQ = uilabel(gf, 'Text', 'Q');
-eQ = uieditfield(gf, 'numeric', 'Value', 0);
-uilabel(gf, 'Text', 'Latitude');
-elat = uieditfield(gf, 'numeric', 'Value', 31.8, 'Limits', [29 34], 'ValueDisplayFormat', '%.4f', ...
-    'ValueChangedFcn', @(~,~) addLength());
-uilabel(gf, 'Text', 'Longitude');
-elon = uieditfield(gf, 'numeric', 'Value', 34.9, 'Limits', [34 36.5], 'ValueDisplayFormat', '%.4f', ...
-    'ValueChangedFcn', @(~,~) addLength());
-lhint = uilabel(gf, 'Text', ['Click the place on the map: the nearest station becomes the ' ...
-    'connection and the line length follows (both can be changed).'], 'WordWrap', 'on');
-lhint.Layout.Column = [1 3];
-uibutton(gf, 'Text', 'Add', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) addElement());
+gaa = uigridlayout(ta, [3 1]); gaa.RowHeight = {205, 30, '1x'};
+gf = uigridlayout(gaa, [6 4]); gf.ColumnWidth = {165, '1x', 150, '1x'}; gf.Padding = [0 0 0 0];
+gf.RowHeight = repmat({'1x'}, 1, 6);
+place(uilabel(gf, 'Text', 'Type'), 1, 1);
+dtyp = place(uidropdown(gf, 'Items', TYL, 'ItemsData', TY, 'Value', 'storage', ...
+    'ValueChangedFcn', @(~,ev) typeChanged(ev.PreviousValue)), 1, 2);
+place(uilabel(gf, 'Text', 'Name'), 1, 3);
+enam = place(uieditfield(gf, 'Value', ''), 1, 4);
+place(uilabel(gf, 'Text', 'Connected to'), 2, 1);
+dcon = place(uidropdown(gf, 'Items', GP0.bus, 'ValueChangedFcn', @(~,~) conChanged()), 2, 2);
+place(uilabel(gf, 'Text', 'Line length [km]'), 2, 3);
+elen = place(uieditfield(gf, 'numeric', 'Value', 5, 'Limits', [0.1 500]), 2, 4);
+place(uilabel(gf, 'Text', 'Input units'), 3, 1);
+daun = place(uidropdown(gf, 'Items', {'Real: MW, MVAr, kV', 'Per unit (pu)'}, ...
+    'ItemsData', {'real', 'pu'}, 'Value', opt('add_units', 'real'), 'ValueChangedFcn', @(s,ev) addUnits(ev.PreviousValue)), 3, 2);
+akv = GP0.kv(1);                               % kV of the connection (for Vset in kV)
+lP = place(uilabel(gf, 'Text', 'P'), 4, 1);
+eP = place(uieditfield(gf, 'numeric', 'Value', 0), 4, 2);
+lQ = place(uilabel(gf, 'Text', 'Q'), 4, 3);
+eQ = place(uieditfield(gf, 'numeric', 'Value', 0), 4, 4);
+place(uilabel(gf, 'Text', 'Latitude'), 5, 1);
+elat = place(uieditfield(gf, 'numeric', 'Value', 31.8, 'Limits', [29 34], 'ValueDisplayFormat', '%.4f', ...
+    'ValueChangedFcn', @(~,~) addLength()), 5, 2);
+place(uilabel(gf, 'Text', 'Longitude'), 5, 3);
+elon = place(uieditfield(gf, 'numeric', 'Value', 34.9, 'Limits', [34 36.5], 'ValueDisplayFormat', '%.4f', ...
+    'ValueChangedFcn', @(~,~) addLength()), 5, 4);
+place(uilabel(gf, 'Text', ['Click the place on the map: the nearest station becomes the ' ...
+    'connection and the line length follows (both can be changed).'], 'WordWrap', 'on'), 6, [1 3]);
+place(uibutton(gf, 'Text', 'Add', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) addElement()), 6, 4);
 gab = uigridlayout(gaa, [1 3]); gab.ColumnWidth = {160, 160, '1x'}; gab.Padding = [0 0 0 0];
 uibutton(gab, 'Text', 'Remove selected', 'ButtonPushedFcn', @(~,~) removeElement());
 uibutton(gab, 'Text', 'Show on map', 'ButtonPushedFcn', @(~,~) showElement());
@@ -134,31 +138,33 @@ geolimits(gx, [29.4 33.45], [34.1 35.95]);
 
 % options / units
 po = uipanel(g, 'Title', 'Units and model'); po.Layout.Row = 2; po.Layout.Column = 1;
-go = uigridlayout(po, [2 8]); go.ColumnWidth = {150, 70, 120, 70, 90, 70, 90, '1x'};
+go = uigridlayout(po, [4 8]); go.RowHeight = {22, 22, 22, 22}; go.RowSpacing = 6;
+go.ColumnWidth = {140, 85, 180, 85, 70, 65, 90, '1x'};
 bg = uibuttongroup(go, 'SelectionChangedFcn', @(s,~) setUnits(s.SelectedObject.UserData), ...
     'BorderType', 'none'); bg.Layout.Row = [1 2]; bg.Layout.Column = 1;
-rpu = uiradiobutton(bg, 'Text', 'Per unit (pu)', 'UserData', 'pu', 'Position', [5 50 140 22], 'Value', true);
-rre = uiradiobutton(bg, 'Text', 'Real (MW, kV)', 'UserData', 'real', 'Position', [5 22 140 22]);
+rpu = uiradiobutton(bg, 'Text', 'Per unit (pu)', 'UserData', 'pu', 'Position', [5 27 130 20], 'Value', true);
+rre = uiradiobutton(bg, 'Text', 'Real (MW, kV)', 'UserData', 'real', 'Position', [5 3 130 20]);
 if strcmp(opt('units', 'pu'), 'real'), rre.Value = true; units = 'real'; else, rpu.Value = true; end
-uilabel(go, 'Text', 'Model name');
-ename = uieditfield(go, 'Value', opt('model', 'IsraelGridSimscape_sel'), 'ValueChangedFcn', @(~,~) saveSettings());
-uilabel(go, 'Text', 'Stop time [s]');
-estop = uieditfield(go, 'numeric', 'Value', opt('stop_s', 0.2), 'Limits', [0.01 100], ...
-    'ValueChangedFcn', @(~,~) saveSettings());
-uilabel(go, 'Text', 'Breakers');
-dbrk = uidropdown(go, 'Items', {'trip', '400', 'all', 'none'}, 'Value', opt('breakers', 'trip'), ...
-    'ValueChangedFcn', @(~,~) changed(false));
-cmeas = uicheckbox(go, 'Text', 'Voltage at all buses', 'Value', opt('measure_all', true), ...
-    'ValueChangedFcn', @(~,~) saveSettings());
-cmap = uicheckbox(go, 'Text', 'Map behind blocks', 'Value', opt('map', true), ...
-    'ValueChangedFcn', @(~,~) saveSettings());
-uilabel(go, 'Text', 'Timeout [s]');
-etmo = uieditfield(go, 'numeric', 'Value', opt('timeout', 1800), 'Limits', [10 1e5], ...
-    'ValueChangedFcn', @(~,~) saveSettings());
-lstat = uilabel(go, 'Text', '', 'FontWeight', 'bold'); lstat.Layout.Column = [6 8];
-lstat.Layout.Row = 1;
-lwarn = uilabel(go, 'Text', '', 'FontWeight', 'bold', 'FontColor', [0.8 0 0]);
-lwarn.Layout.Row = 2; lwarn.Layout.Column = [6 8];
+% row 1: model name, stop time, breakers;  row 2: timeout, check boxes
+place(uilabel(go, 'Text', 'Model name'), 1, 2);
+ename = place(uieditfield(go, 'Value', opt('model', 'IsraelGridSimscape_sel'), ...
+    'ValueChangedFcn', @(~,~) saveSettings()), 1, 3);
+place(uilabel(go, 'Text', 'Stop time [s]'), 1, 4);
+estop = place(uieditfield(go, 'numeric', 'Value', opt('stop_s', 0.2), 'Limits', [0.01 100], ...
+    'ValueChangedFcn', @(~,~) saveSettings()), 1, 5);
+place(uilabel(go, 'Text', 'Breakers'), 1, 6);
+dbrk = place(uidropdown(go, 'Items', {'trip', '400', 'all', 'none'}, 'Value', opt('breakers', 'trip'), ...
+    'ValueChangedFcn', @(~,~) changed(false)), 1, 7);
+place(uilabel(go, 'Text', 'Timeout [s]'), 2, 2);
+etmo = place(uieditfield(go, 'numeric', 'Value', opt('timeout', 1800), 'Limits', [10 1e5], ...
+    'ValueChangedFcn', @(~,~) saveSettings()), 2, 3);
+cmeas = place(uicheckbox(go, 'Text', 'Voltage at all buses', 'Value', opt('measure_all', true), ...
+    'ValueChangedFcn', @(~,~) saveSettings()), 2, [4 5]);
+cmap = place(uicheckbox(go, 'Text', 'Map behind blocks', 'Value', opt('map', true), ...
+    'ValueChangedFcn', @(~,~) saveSettings()), 2, [6 7]);
+% rows 3-4: load-flow status and the rebuild warning, full width
+lstat = place(uilabel(go, 'Text', '', 'FontWeight', 'bold'), 3, [1 8]);
+lwarn = place(uilabel(go, 'Text', '', 'FontWeight', 'bold', 'FontColor', [0.8 0 0]), 4, [1 8]);
 
 % actions + log
 pa = uipanel(g, 'Title', 'Actions'); pa.Layout.Row = 3; pa.Layout.Column = [1 2];
@@ -271,7 +277,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             end
             S.added = ADD;
         end
-        S.sim = struct('stop_s', estop.Value, 'units', units, 'model', ename.Value, ...
+        S.sim = struct('stop_s', estop.Value, 'units', units, 'add_units', daun.Value, 'model', ename.Value, ...
             'breakers', dbrk.Value, 'measure_all', cmeas.Value, 'map', cmap.Value, 'timeout', etmo.Value);
         try
             grid_settings('save', S);
@@ -335,21 +341,54 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     end
     % ------------------------------------------------ adding elements
     function addLabels(newName)
-        u = 'MW'; uq = 'MVAr';
-        if strcmp(units, 'pu'), u = 'pu'; uq = 'pu'; end
+        u = 'MW'; uq = 'MVAr'; uv = 'kV';
+        if strcmp(daun.Value, 'pu'), u = 'pu'; uq = 'pu'; uv = 'pu'; end
         switch dtyp.Value
             case 'load',    lP.Text = ['P demand [' u ']']; lQ.Text = ['Q demand [' uq ']'];
-            case 'storage', lP.Text = ['P [' u '] +discharge/-charge']; lQ.Text = 'Vset [pu]';
-            otherwise,      lP.Text = ['P generation [' u ']']; lQ.Text = 'Vset [pu]';
+            case 'storage', lP.Text = ['P [' u '] (+dis/-charge)']; lQ.Text = ['Vset [' uv ']'];
+            otherwise,      lP.Text = ['P generation [' u ']']; lQ.Text = ['Vset [' uv ']'];
         end
         if newName
-            if ~strcmp(dtyp.Value, 'load') && (eQ.Value < 0.8 || eQ.Value > 1.2), eQ.Value = 1.01; end
+            vb = 1; if strcmp(daun.Value, 'real'), vb = akv; end      % Vset base
+            if ~strcmp(dtyp.Value, 'load') && (eQ.Value < 0.8*vb || eQ.Value > 1.2*vb)
+                eQ.Value = round(1.01*vb*100)/100;
+            end
             pre = struct('load', 'LOAD', 'gen', 'GEN', 'renew', 'RES', 'storage', 'STOR');
             n = 1; while any(strcmpi(GP0.bus, sprintf('%s%d', pre.(dtyp.Value), n))), n = n + 1; end
             if isempty(enam.Value) || ~isempty(regexp(enam.Value, '^(LOAD|GEN|RES|STOR)\d+$', 'once'))
                 enam.Value = sprintf('%s%d', pre.(dtyp.Value), n);
             end
         end
+    end
+    function addUnits(prev)
+        % input units changed: convert what is already typed
+        if strcmp(prev, daun.Value), return; end
+        toReal = strcmp(daun.Value, 'real');
+        f = Sb; if ~toReal, f = 1/Sb; end
+        eP.Value = eP.Value*f;
+        if strcmp(dtyp.Value, 'load')
+            eQ.Value = eQ.Value*f;
+        elseif toReal
+            eQ.Value = round(eQ.Value*akv*100)/100;
+        else
+            eQ.Value = round(eQ.Value/akv*1e4)/1e4;
+        end
+        addLabels(false); saveSettings();
+    end
+    function typeChanged(prev)
+        % Q (consumer) and Vset (source / storage) share the second field
+        if strcmp(dtyp.Value, 'load') ~= strcmp(prev, 'load'), eQ.Value = 0; end
+        addLabels(true);
+    end
+    function conChanged()
+        % new connection: keep Vset in pu if it is typed in kV
+        t = find(strcmp(GP0.bus, dcon.Value), 1);
+        if isempty(t), return; end
+        if strcmp(daun.Value, 'real') && ~strcmp(dtyp.Value, 'load') && GP0.kv(t) ~= akv
+            eQ.Value = round(eQ.Value/akv*GP0.kv(t)*100)/100;
+        end
+        akv = GP0.kv(t);
+        addLength();
     end
     function mapPlace(~, ev)
         if tg.SelectedTab ~= ta, return; end
@@ -358,7 +397,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         d = (lat - p(1)).^2 + ((lon - p(2))*cosd(p(1))).^2;
         near = find(d <= min(d) + 1e-9);
         [~, m] = min(GP0.kv(near)); dcon.Value = GP0.bus{near(m)};   % 161 kV of a 400/161 site
-        addLength();
+        conChanged();
     end
     function addLength()
         t = find(strcmp(GP0.bus, dcon.Value), 1);
@@ -372,7 +411,8 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         e = cell2struct(cell(numel(AF), 1), AF, 1);
         e.name = strtrim(enam.Value); e.type = dtyp.Value; e.to = dcon.Value;
         e.len_km = elen.Value; e.lat = elat.Value; e.lon = elon.Value;
-        fct = 1; if strcmp(units, 'pu'), fct = Sb; end
+        fct = 1; vb = akv;                       % real input: MW, MVAr, kV
+        if strcmp(daun.Value, 'pu'), fct = Sb; vb = 1; end
         e.P_MW = eP.Value*fct; e.Q_MVAr = 0; e.Vset_pu = 1.01;
         if strcmp(e.type, 'load')
             e.Q_MVAr = eQ.Value*fct; e.Vset_pu = 1;
@@ -380,9 +420,10 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
                 uialert(fig, 'A consumer takes power: P and Q must be >= 0.', 'Add element'); return
             end
         else
-            e.Vset_pu = eQ.Value;
+            e.Vset_pu = eQ.Value/vb;
             if e.Vset_pu < 0.8 || e.Vset_pu > 1.2
-                uialert(fig, 'Vset must be within 0.8 .. 1.2 pu.', 'Add element'); return
+                uialert(fig, sprintf('Vset must be within %.4g .. %.4g %s (0.8 .. 1.2 pu).', ...
+                    0.8*vb, 1.2*vb, ternary(vb == 1, 'pu', 'kV')), 'Add element'); return
             end
         end
         try
@@ -460,7 +501,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         p = ev.IntersectionPoint;
         [d, i] = min((lat - p(1)).^2 + (lon - p(2)).^2);
         if tg.SelectedTab == ta                  % Add tab: station = connection
-            if d < 0.05^2, dcon.Value = GP0.bus{i}; addLength(); end
+            if d < 0.05^2, dcon.Value = GP0.bus{i}; conChanged(); end
             return
         end
         if d < 0.05^2
@@ -471,12 +512,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         end
     end
     function setUnits(u)
-        if ~strcmp(u, units)
-            fct = Sb; if strcmp(u, 'pu'), fct = 1/Sb; end
-            eP.Value = eP.Value/fct;
-            if strcmp(dtyp.Value, 'load'), eQ.Value = eQ.Value/fct; end
-        end
-        units = u; addLabels(false); refresh(); saveSettings();
+        units = u; refresh(); saveSettings();
     end
     function loadflow(verbose)
         LF = []; info = [];
@@ -647,4 +683,9 @@ end
 
 function r = ternary(c, a, b)
 if c, r = a; else, r = b; end
+end
+
+function h = place(h, r, c)
+% put a component in row r, column(s) c of its grid layout
+h.Layout.Row = r; h.Layout.Column = c;
 end
