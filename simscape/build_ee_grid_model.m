@@ -34,12 +34,15 @@ function mdl = build_ee_grid_model(varargin)
 %                 makes the equation system larger: change GP.trip_s of a line
 %                 and rebuild, or build with 'all' to trip lines freely.
 %   'formulation' 'freqtime' (default, phasor-speed) or 'time' (instantaneous)
+%   'steadystate' false (default) - start from zero and let the start-up transient
+%                 die out (tens of ms); true - Simscape first solves the steady
+%                 state (DoDC), which failed to converge on larger networks in R2026a
 %   'nbus'        N - build only the first N buses reached from the swing bus
 %                 (breadth-first, so the part is connected) and the branches
 %                 between them; for size/memory tests (run_ee_grid 'ladder')
 t_build = tic;
 o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
-           'formulation', 'freqtime', 'nbus', inf, ...
+           'formulation', 'freqtime', 'nbus', inf, 'steadystate', false, ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -130,11 +133,9 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
 % ---------------------------------------------------------------- solver
 hs = add(L.solv, 'Solver Configuration', [20 20], 60, 40);
 try
-    if strcmpi(o.formulation, 'time')
-        set_param(hs, 'EquationFormulation', 'NE_TIME_EF', 'DoDC', 'on');
-    else
-        set_param(hs, 'EquationFormulation', 'NE_FREQUENCY_TIME_EF', 'DoDC', 'on');
-    end
+    onoff = {'off', 'on'};
+    if strcmpi(o.formulation, 'time'), ef = 'NE_TIME_EF'; else, ef = 'NE_FREQUENCY_TIME_EF'; end
+    set_param(hs, 'EquationFormulation', ef, 'DoDC', onoff{1 + logical(o.steadystate)});
 catch err
     report{end+1} = ['Solver Configuration: ' err.message];
 end
@@ -269,8 +270,8 @@ if o.save
     fprintf('Saved %s\n', f);
 end
 nblk = numel(find_system(mdl, 'SearchDepth', 1, 'Type', 'Block'));
-fprintf('Build time %.1f s: %d blocks, %d breakers, formulation %s.\n', ...
-    toc(t_build), nblk, n_brk, o.formulation);
+fprintf('Build time %.1f s: %d blocks, %d breakers, formulation %s, steady-state start %d.\n', ...
+    toc(t_build), nblk, n_brk, o.formulation, logical(o.steadystate));
 fprintf('Run it with  run_ee_grid  (timed)  or  sim(''%s'')  - parameters: models/IsraelGrid_params.m\n', mdl);
 end
 
