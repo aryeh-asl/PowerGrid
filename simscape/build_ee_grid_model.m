@@ -103,6 +103,13 @@ if o.open, open_system(mdl); end
 set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1e-3', ...
     'PreLoadFcn', 'try, IsraelGrid_params; catch e, warning(e.message); end', ...
     'InitFcn', 'IsraelGrid_params');
+if o.map                                     % map first: blocks are drawn on top of it
+    try
+        ee_map_background(mdl, 'basemap', o.basemap);
+    catch err
+        fprintf(2, 'Map background skipped: %s\n', err.message);
+    end
+end
 
 lat = zeros(nb,1); lon = zeros(nb,1);
 netb = israel_grid_coords();
@@ -131,6 +138,7 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
         g = add(L.ref, sprintf('GND_%d', gcount()), where, 20, 20);
         conn(h, p, g, 'V');
         if ~solver_linked                    % the Solver Configuration must sit on
+            set_param(hs, 'Position', [where(1)-90 where(2)-10 where(1)-30 where(2)+30]);
             conn(hs, 'port', g, 'V');        % the grid's own physical network
             solver_linked = true;
         end
@@ -276,13 +284,6 @@ else
     fprintf(2, ['%d parameter(s)/connection(s) could not be set - see results/ee_build_report.txt.\n' ...
         'Please run  ee_probe  and send results/ee_probe.txt.\n'], numel(report));
     fprintf('  %s\n', report{1:min(10, end)});
-end
-if o.map
-    try
-        ee_map_background(mdl, 'basemap', o.basemap);
-    catch err
-        fprintf(2, 'Map background skipped: %s\n', err.message);
-    end
 end
 try, set_param(mdl, 'ZoomFactor', 'FitSystem'); catch, end
 if o.save

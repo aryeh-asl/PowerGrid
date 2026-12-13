@@ -7,7 +7,9 @@ function ok = ee_map_background(mdl, varargin)
 %   The map is drawn with MATLAB's geographic axes (geobasemap), saved to
 %   models/israel_map_<basemap>.png and added to the model as an image
 %   annotation, scaled with EE_MAP_XY - the same projection the builder uses
-%   for the blocks - and sent behind them.  Online basemaps need internet; if
+%   for the blocks.  Call it on an empty model, before the blocks are added,
+%   so the blocks are drawn on top of the map (build_ee_grid_model does this).
+%   On an existing model: select the map and use Arrange > Send to Back.  Online basemaps need internet; if
 %   the download fails the built-in offline basemap 'landcover' is used.
 o = struct('basemap', 'streets-light', 'latlim', [29.40 33.45], 'lonlim', [34.10 35.95], ...
            'width', 1400);
@@ -43,28 +45,32 @@ if isempty(F.cdata) || all(F.cdata(:) == F.cdata(1))
     warning('ee_map_background: empty map image (no internet?) - trying ''landcover''.');
     geobasemap(gx, 'landcover'); drawnow; pause(2); F = getframe(gx); bm = 'landcover';
 end
-png = fullfile(root, 'models', sprintf('israel_map_%s.png', bm));
-imwrite(F.cdata, png);
-
 % place it on the canvas: corners in the builder's coordinates
 tl = ee_map_xy(la(2), lo(1)); br = ee_map_xy(la(1), lo(2));
 pos = round([tl(1) tl(2) br(1) br(2)]);
-old = find_system(mdl, 'FindAll', 'on', 'SearchDepth', 1, 'Type', 'annotation', 'Tag', 'israel_map');
-for h = old(:)', delete(h); end
-note = Simulink.Annotation([mdl '/Map'], ' ');
-note.Tag = 'israel_map';
+% resample the image to exactly its size on the canvas (1 image px = 1 canvas px)
+img = F.cdata;
+w = pos(3) - pos(1); h = pos(4) - pos(2);
+ri = min(size(img,1), max(1, round(((1:h) - 0.5) * size(img,1) / h)));
+ci = min(size(img,2), max(1, round(((1:w) - 0.5) * size(img,2) / w)));
+img = img(ri, ci, :);
+png = fullfile(root, 'models', sprintf('israel_map_%s.png', bm));
+imwrite(img, png);
+
+try                                          % replace an earlier map
+    old = find_system(mdl, 'FindAll', 'on', 'SearchDepth', 1, 'Type', 'annotation', 'Tag', 'israel_map');
+    for hh = old(:)', delete(hh); end
+catch
+end
+note = Simulink.Annotation(mdl, 'Map');
+try, note.Tag = 'israel_map'; catch, end
 try
     setImage(note, png);
 catch err
     warning('ee_map_background: setImage failed (%s).', err.message); return
 end
-try, note.FixedWidth = 'on'; note.FixedHeight = 'on'; catch, end
+note.FixedWidth = 'on'; note.FixedHeight = 'on';
 note.Position = pos;
-try                                          % behind every block
-    z = cellfun(@(b) get_param(b, 'ZOrder'), find_system(mdl, 'SearchDepth', 1, 'Type', 'Block'));
-    set_param(note.Handle, 'ZOrder', min(z) - 1);
-catch
-end
 try, set_param(mdl, 'ZoomFactor', 'FitSystem'); catch, end
 fprintf('Map (%s) added behind the blocks of %s: %s\n', bm, mdl, png);
 ok = true;
