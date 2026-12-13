@@ -1,0 +1,42 @@
+# PowerGrid – context for GitHub Copilot
+
+MATLAB/Simulink/Simscape toolbox modelling the Israeli transmission grid (approximate, public data):
+40 buses (400/161 kV), 61 branches incl. 9 transformers, scenarios 2025 and 2030.
+The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everything.
+
+## Layout
+- `setup_powergrid.m` – adds all folders to the path. Run first.
+- `data/israel_grid.m` – the network (buses, lines, plants, loads, renewables, storage).
+- `lib/` – DC/AC power flow, multi-period DC-OPF with storage/HVDC (`run_opf`, `annual_opf`),
+  transmission technology comparison (`compare_corridor`, `evaluate_corridor_options`),
+  storage siting (`rank_storage_sites`, `optimize_storage`), MATPOWER export, .mdl writer helpers.
+- `simulink/` – 3-area frequency model (swing, governors, BESS, AGC): `freq_sim` (reference),
+  `export_frequency_mdl` -> `models/IsraelGridFrequency.mdl` (works in R2026a).
+- `simscape/` – grid models:
+  - `export_grid_mdl` / `build_simscape_model`: Specialized Power Systems (powerlib) – REMOVED in R2026a.
+  - `build_ee_grid_model`: Simscape Electrical `ee_lib` builder for R2026a+ (current work).
+    Every block value is an expression of struct `GP` from `models/IsraelGrid_params.m`
+    (bus/branch tables; `gp_powerflow` re-solves the AC load flow and sets source EMFs).
+    Sets parameters by dialog label (`ee_set`) and connects ports by label (`ee_connect`).
+    Options: 'breakers' ('trip'|'400'|'all'|'none'), 'formulation' ('freqtime'|'time'),
+    'steadystate' (false), 'nbus' N (connected partial model around the swing bus).
+  - `run_ee_grid`: timed run (tic/toc per stage, crash-safe log `results/ee_timing.txt`),
+    `run_ee_grid('ladder',[5 10 20])` = size test on partial models.
+  - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
+- `tests/run_tests.m` – 13 tests (also run in GNU Octave).
+
+## R2026a facts learned (Update 3)
+- Drop-down parameters return enum values, not labels: lines `ee.enum.lines.parameterization3ph.posZeroSeqParam`,
+  breakers `ee.enum.switches.breakerBehavior.zeroCrossingDisable`, transformer windings `ee.enum.windingconnection.Yg`;
+  Voltage Source `impedance_option` returns 0..4 (default is X/R Ratio – leave it).
+- Physical network must contain the Solver Configuration (connected to a grid ground, not a separate one).
+- Two-Winding Transformer (Three-Phase): Magnetizing reactance/resistance default to Exclude -> with 2+ transformers
+  the core flux/MMF are unsolvable. Builder now includes both at 500 pu (commit 7e4b7a9) – NOT YET VERIFIED.
+- Steady-state start (DoDC) failed to converge at 10 buses; default is now zero start.
+
+## Status / next steps
+- Partial model with 5 buses simulates (compile 17 s, sim 8 s). 6+ buses failed (transformer core issue above).
+- Next: `setup_powergrid; run_ee_grid('ladder',[6 10],'timeout',300)` and check `results/ee_timing.txt`,
+  `results/ee_build_report.txt`; then 20 buses, then the full model (`run_ee_grid('rebuild',true)`).
+- MATLAB on the user's machine uses ~5-6 GB; a 20-bus compile once crashed MATLAB (cause not yet known).
+- Active branch: `claude/vibrant-wozniak-vyb33j` (not yet merged to `main`).
