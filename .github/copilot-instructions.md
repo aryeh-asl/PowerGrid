@@ -29,6 +29,10 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
     Build/Run/Results. Uses `gp_subset(GP, keep)` (reduced GP, connected part with the swing bus, load flow
     re-solved) and builder options 'buses' (model InitFcn re-applies gp_subset) and 'units' ('pu'|'kV' scopes;
     `ee_vscale` converts logged data back to pu). NOT yet tested in MATLAB.
+  - Parameter edits are made ONLY through `grid_gui` (loads P/Q, shunt, Pgen/Pres/Pstor, Vset, has_src,
+    branch in_service/trip_s, sim options). They are saved by name to `models/grid_settings.json`
+    (`grid_settings('load'|'save'|'apply'|'reset')`); `IsraelGrid_params.m` calls `grid_settings('apply', GP)`
+    before `gp_powerflow`, so the Simscape model's InitFcn picks them up. Do not hard-code edits in the params file.
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 14 tests (also run in GNU Octave).
 

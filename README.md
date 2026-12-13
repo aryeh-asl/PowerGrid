@@ -153,6 +153,14 @@ grid_gui
   יחידות ה-Scope במודל (pu או kV) ואת התוויות במפת התוצאות.
 - **Build model** → `build_ee_grid_model('buses', ..., 'units', ...)`; **Run** → `run_ee_grid` ואז `plot_ee_map`.
   המודל זוכר את הבחירה (ה-InitFcn מריץ את `gp_subset`), ושינויים ב-`models/IsraelGrid_params.m` עדיין נכנסים לתוקף.
+- **עריכת עומסים וייצור (בלי לגעת בקוד)**: בלשונית *Substations* העמודות Load P, Load Q, Cap. (קבלים), Gen,
+  Renew., Storage ו-Vset ניתנות לעריכה (ב-pu או ב-MW/MVAr לפי הבחירה), וגם Source (האם יש לתחנה מקור).
+  בלשונית *Lines and transformers*: `In service` וזמן פתיחת המפסק (`1e6` = לא נפתח).
+  כל שינוי פותר מחדש את זרימת העומס ו**נשמר מיד** ל-`models/grid_settings.json`, יחד עם בחירת התחנות ואפשרויות הסימולציה.
+  `IsraelGrid_params` מחיל את הקובץ, כך שהמודל ב-Simscape משתמש באותם ערכים בהרצה הבאה, וה-GUI נפתח איתם בפעם הבאה.
+  **Defaults** מוחק את הקובץ וחוזר לערכי `models/IsraelGrid_params.m`.
+- שינוי עומס/ייצור דורש רק **Run**. שינוי בבחירת תחנות, Source, קו בשירות או מפסק משנה את מבנה המודל –
+  השורה האדומה מבקשת **Build model**.
 
 #### ‼️ MATLAB R2026a ואילך: מודל הרשת ב-Simscape Electrical (`ee_lib`)
 ב-R2026a הוסרה הספרייה **Specialized Power Systems** (powerlib), ולכן `models/IsraelGrid.mdl` לא נפתח בגרסאות האלה

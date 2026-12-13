@@ -85,5 +85,23 @@ assert(all(G.from >= 1 & G.from <= 5 & G.to >= 1 & G.to <= 5));
 G = gp_subset(GP, ~strcmp(GP.bus, GP.slack), true);
 assert(~strcmp(G.slack, GP.slack) && G.converged);
 n = n + 1;
+% GUI settings (grid_settings): saved edits are applied by name, reset removes them
+f = grid_settings('file'); bak = '';
+if exist(f, 'file'), bak = [tempname '.json']; copyfile(f, bak); end
+S.bus = struct('name', {{'HAIFA'; 'NOSUCH'}}, 'include', [true; false], 'Pload_MW', [1234; 5], ...
+    'has_src', [true; false]);
+S.branch = struct('name', {GP.branch(1)}, 'in_service', false, 'trip_s', 0.05);
+S.sim = struct('stop_s', 0.3, 'units', 'real');
+grid_settings('save', S);
+L = grid_settings('load');
+G = grid_settings('apply', GP);
+ih = strcmp(GP.bus, 'HAIFA');
+assert(G.Pload_MW(ih) == 1234 && isequal(G.Pload_MW(~ih), GP.Pload_MW(~ih)));
+assert(~G.in_service(1) && G.trip_s(1) == 0.05 && G.stop_s == 0.3 && strcmp(L.sim.units, 'real'));
+grid_settings('reset');
+G = grid_settings('apply', GP);
+assert(~exist(f, 'file') && isequal(G.Pload_MW, GP.Pload_MW));
+if ~isempty(bak), movefile(bak, f); end
+n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
 end

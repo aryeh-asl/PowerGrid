@@ -147,6 +147,7 @@ GP.len_km = [BR{:,4}]'; GP.R_ohm_km = [BR{:,5}]'; GP.L_H_km = [BR{:,6}]'; GP.C_F
 GP.Sn_MVA = [BR{:,8}]'; GP.R_pu = [BR{:,9}]'; GP.X_pu = [BR{:,10}]'; GP.trip_s = [BR{:,11}]';
 GP.in_service = logical([BR{:,12}]'); GP.is_trafo = GP.Sn_MVA > 0;
 % (place extra edits of GP fields here, e.g. GP.Pload_MW = 1.2*GP.Pload_MW;)
+if exist('grid_settings', 'file'), GP = grid_settings('apply', GP); end   % edits saved by grid_gui (models/grid_settings.json)
 
 GP = gp_powerflow(GP);    % AC load flow -> source voltages/angles
 GP.Pload_eff_MW = max(GP.Pload_MW + max(-(GP.Pgen_MW + GP.Pres_MW + GP.Pstor_MW), 0), 0.1);
