@@ -172,12 +172,14 @@ lwarn = place(uilabel(go, 'Text', '', 'FontWeight', 'bold', 'FontColor', [0.8 0 
 
 % actions + log
 pa = uipanel(g, 'Title', 'Actions'); pa.Layout.Row = 3; pa.Layout.Column = [1 2];
-ga = uigridlayout(pa, [1 7]); ga.ColumnWidth = {110, 110, 110, 110, 120, 110, '1x'};
+ga = uigridlayout(pa, [1 8]); ga.ColumnWidth = {100, 100, 90, 100, 110, 140, 90, '1x'};
 uibutton(ga, 'Text', 'Load flow', 'ButtonPushedFcn', @(~,~) loadflow(true));
 uibutton(ga, 'Text', 'Build model', 'ButtonPushedFcn', @(~,~) build());
 uibutton(ga, 'Text', 'Run', 'ButtonPushedFcn', @(~,~) runsim());
 uibutton(ga, 'Text', 'Results map', 'ButtonPushedFcn', @(~,~) results());
 uibutton(ga, 'Text', 'Save settings', 'ButtonPushedFcn', @(~,~) saveSettings(true));
+uibutton(ga, 'Text', 'Close other windows', 'ButtonPushedFcn', @(~,~) closeOthers(), ...
+    'Tooltip', 'Close every figure / result window and hide the Simulink windows - this window stays');
 uibutton(ga, 'Text', 'Defaults', 'ButtonPushedFcn', @(~,~) defaults(), ...
     'Tooltip', 'Forget all GUI edits - back to models/IsraelGrid_params.m');
 logbox = uitextarea(ga, 'Editable', 'off', 'FontName', 'Consolas');
@@ -737,6 +739,27 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     function say(s)
         logbox.Value = [{sprintf('%s  %s', datestr(now, 'HH:MM:SS'), s)}; logbox.Value(:)];
         drawnow limitrate;
+    end
+    function closeOthers()
+        % every figure (plots, result maps, scopes) except this GUI
+        f = findall(groot, 'Type', 'figure');
+        f = f(f ~= fig);
+        n = numel(f);
+        for h = f(:)'
+            try, delete(h); catch, end
+        end
+        % Simulink model windows: hidden, not closed (models and their data stay loaded)
+        m = 0;
+        try
+            bd = find_system('type', 'block_diagram', 'Open', 'on');
+            for k = 1:numel(bd)
+                if bdIsLibrary(bd{k}), continue; end
+                set_param(bd{k}, 'Open', 'off'); m = m + 1;
+            end
+        catch
+        end
+        say(sprintf('Closed %d window(s), hid %d Simulink model window(s).', n, m));
+        figure(fig);
     end
     function busy(b)
         if b, fig.Pointer = 'watch'; else, fig.Pointer = 'arrow'; end
