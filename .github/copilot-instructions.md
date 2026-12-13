@@ -25,7 +25,7 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 13 tests (also run in GNU Octave).
 
-## R2026a facts learned (Update 3)
+## R2026a/R2026b facts learned
 - Drop-down parameters return enum values, not labels: lines `ee.enum.lines.parameterization3ph.posZeroSeqParam`,
   breakers `ee.enum.switches.breakerBehavior.zeroCrossingDisable`, transformer windings `ee.enum.windingconnection.Yg`;
   Voltage Source `impedance_option` returns 0..4 (default is X/R Ratio – leave it).
@@ -35,8 +35,9 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
 - Steady-state start (DoDC) failed to converge at 10 buses; default is now zero start.
 
 ## Status / next steps
-- Partial model with 5 buses simulates (compile 17 s, sim 8 s). 6+ buses failed (transformer core issue above).
-- Next: `setup_powergrid; run_ee_grid('ladder',[6 10],'timeout',300)` and check `results/ee_timing.txt`,
-  `results/ee_build_report.txt`; then 20 buses, then the full model (`run_ee_grid('rebuild',true)`).
+- With the magnetizing branch, 6 and 10 buses simulate in R2026b (10 buses: compile 15 s, init 8 s, exec 1 s).
+  Transformer saturation enum in R2026b: ee.enum.transformer_saturation.exclude/include.
+- Next: check voltage amplitudes (last-cycle per-phase, pu) printed by run_ee_grid, then
+  `run_ee_grid('ladder',[20 40],'timeout',900)`, then the full model (`run_ee_grid('rebuild',true)`).
 - MATLAB on the user's machine uses ~5-6 GB; a 20-bus compile once crashed MATLAB (cause not yet known).
 - Active branch: `claude/vibrant-wozniak-vyb33j` (not yet merged to `main`).

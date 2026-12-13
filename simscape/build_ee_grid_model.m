@@ -213,7 +213,7 @@ for k = 1:nl
         % core's magnetic circuit without a path - with two or more transformers
         % Simscape then cannot solve for the core flux/MMF.  500 pu each.
         setp(h, '^Magnetizing reactance', {'include', 'exclude'});
-        setp(h, '^Magnetic saturation', {'none', 'table'});
+        setp(h, '^Magnetic saturation', {'none|exclude', 'table|include'});
         setp(h, 'Shunt magnetizing reactance', 500);
         setp(h, '^Magnetizing resistance', {'include', 'exclude'});
         setp(h, 'Shunt magnetizing resistance', 500);

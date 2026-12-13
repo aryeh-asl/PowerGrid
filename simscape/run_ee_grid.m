@@ -102,13 +102,22 @@ logline('simulate: done    %8.1f s  (initialization %.1f s, execution %.1f s)  %
 if ~isempty(msg), logline('simulate: message: %s', msg); end
 logline('total %.1f s', toc(t_all));
 
-% measured voltages
+% measured voltages: per-phase amplitude over the last 50 Hz cycle (pu of
+% the rated phase peak), and over the first cycle for comparison
 if ~isempty(out)
     v = out.who; v = v(strncmp(v, 'V_', 2));
+    if ~isempty(v)
+        fprintf('  bus            first cycle [a b c] pu      last cycle [a b c] pu\n');
+    end
     for k = 1:numel(v)
-        s = out.get(v{k}); y = s.signals.values;
-        fprintf('  %-14s V = %.3f pu at t = 0+,  %.3f pu at the end\n', v{k}(3:end), ...
-            max(abs(y(1,:))), max(abs(y(end,:))));
+        s = out.get(v{k}); y = s.signals.values; tt = s.time;
+        if size(y, 2) ~= 3 && size(y, 1) == 3, y = y.'; end
+        T = 1/50;
+        a1 = max(abs(y(tt <= tt(1) + T, :)), [], 1);
+        a2 = max(abs(y(tt >= tt(end) - T, :)), [], 1);
+        fprintf('  %-12s  %s      %s\n', v{k}(3:end), sprintf('%6.3f', a1), sprintf('%6.3f', a2));
+        logline('V %-10s first cycle %s | last cycle %s pu', v{k}(3:end), ...
+            sprintf('%6.3f', a1), sprintf('%6.3f', a2));
     end
 end
 end
