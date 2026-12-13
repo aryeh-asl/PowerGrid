@@ -53,12 +53,17 @@ academic write-up (see below).
   (the GUI settings; currently equal to the defaults). The GUI rewrites `grid_settings.json` on every edit and the
   model applies it on every run, so edits show up in `git status`: do not commit personal settings edits unless the
   user asks.
-- `tests/run_tests.m` – 18 tests (also run in GNU Octave): 1–13 base toolbox; 14 `gp_subset`, 15 `grid_settings`,
+- `tests/run_tests.m` – 18 tests (all pass in GNU Octave 8.4): 1–13 base toolbox; 14 `gp_subset`, 15 `grid_settings`,
   16 `gp_add_element`, 17 `gp_distribution`, 18 transformer taps.
 - `docs/` – academic write-up in Hebrew (`thesis_chapter_he.md` is the source; `thesis_chapter_he.docx` is generated
   from it with `pandoc thesis_chapter_he.md -o thesis_chapter_he.docx --toc --toc-depth=2 -M toc-title="תוכן עניינים"`)
   and references (`references.ris` for ProQuest RefWorks, `references.bib`). Chapters 11–12 cover the GUI and the
-  distribution network. When behaviour of the code changes, update README.md and, where relevant, the write-up.
+  distribution network; chapter 13 is the subsea-cable vs. centre-storage study. `docs/sources/` holds the full
+  output of the study runs. When behaviour of the code changes, update README.md and, where relevant, the write-up.
+- `studies/subsea_vs_storage.m` – study script (not on the default path: `addpath studies`). Compares a 900 MW
+  subsea HVDC cable from RUT400 to three central landings with 900 MW storage in Gush Dan, and solves the joint
+  investment problem by enumerating the cable decision with one `run_opf(...,'invest_storage',...)` LP each.
+  Takes ~2 min in Octave. Its numbers are quoted in chapter 13: re-run and update the chapter if it changes.
 
 ## R2026a/R2026b facts learned
 - Drop-down parameters return enum values, not labels: lines `ee.enum.lines.parameterization3ph.posZeroSeqParam`,
