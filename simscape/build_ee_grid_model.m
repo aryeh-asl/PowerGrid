@@ -40,6 +40,9 @@ function mdl = build_ee_grid_model(varargin)
 %   'map'         true (default when the model is opened) - map of Israel behind the
 %                 blocks (EE_MAP_BACKGROUND); 'basemap' chooses it ('streets-light',
 %                 'topographic', 'satellite', 'landcover' = offline, ...)
+%   'fade'        0..1, how much of the map colour is kept (default 0.45 = light map)
+%   'blockscale'  block size factor (default 2), blocks get a black frame,
+%                 coloured fill by type and bold names
 %   'measure'     bus names with a voltage sensor, or 'all'
 %   'nbus'        N - build only the first N buses reached from the swing bus
 %                 (breadth-first, so the part is connected) and the branches
@@ -47,7 +50,7 @@ function mdl = build_ee_grid_model(varargin)
 t_build = tic;
 o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
            'formulation', 'freqtime', 'nbus', inf, 'steadystate', false, ...
-           'map', [], 'basemap', 'streets-light', ...
+           'map', [], 'basemap', 'streets-light', 'fade', 0.45, 'blockscale', 2, ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -63,6 +66,7 @@ GP = evalin('base', 'GP');
 nb = numel(GP.bus); nl = numel(GP.branch);
 if ischar(o.measure) && strcmpi(o.measure, 'all'), o.measure = GP.bus; end
 if isempty(o.map), o.map = o.open; end
+S = o.blockscale;                            % block size / spacing factor (map view)
 keep = true(nb, 1);                          % 'nbus': connected subset around the swing bus
 if isfinite(o.nbus) && o.nbus < nb
     s0 = find(strcmp(GP.bus, GP.slack), 1); if isempty(s0), s0 = 1; end
@@ -105,7 +109,7 @@ set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1
     'InitFcn', 'IsraelGrid_params');
 if o.map                                     % map first: blocks are drawn on top of it
     try
-        ee_map_background(mdl, 'basemap', o.basemap);
+        ee_map_background(mdl, 'basemap', o.basemap, 'fade', o.fade);
     catch err
         fprintf(2, 'Map background skipped: %s\n', err.message);
     end
@@ -120,7 +124,24 @@ end
 pos = @(i) round(ee_map_xy(lat(i), lon(i)));   % Web Mercator, matches the map image
 anchor = cell(nb,1);                         % {block handle, port label} of each bus node
     function [h] = add(lib, nm, p, w, hgt)
-        h = add_block(lib, [mdl '/' nm], 'Position', [p(1) p(2) p(1)+w p(2)+hgt]);
+        w = w*S; hgt = hgt*S;
+        h = add_block(lib, [mdl '/' nm], 'Position', round([p(1) p(2) p(1)+w p(2)+hgt]));
+        style(h, lib);
+    end
+    function style(h, lib)                   % visible on top of the map
+        col = 'white';
+        if contains(lib, 'Voltage Source'), col = 'green';
+        elseif contains(lib, 'Load'), col = 'orange';
+        elseif contains(lib, 'Transformer'), col = 'yellow';
+        elseif contains(lib, 'Transmission Line'), col = 'lightBlue';
+        elseif contains(lib, 'Breaker'), col = 'magenta';
+        elseif contains(lib, 'Sensor'), col = 'cyan';
+        end
+        try
+            set_param(h, 'ForegroundColor', 'black', 'BackgroundColor', col, ...
+                'FontSize', round(10*S^0.5), 'FontWeight', 'bold', 'DropShadow', 'on');
+        catch
+        end
     end
     function setp(h, prompt, val, unit)
         if nargin < 4, unit = ''; end
@@ -138,7 +159,7 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
         g = add(L.ref, sprintf('GND_%d', gcount()), where, 20, 20);
         conn(h, p, g, 'V');
         if ~solver_linked                    % the Solver Configuration must sit on
-            set_param(hs, 'Position', [where(1)-90 where(2)-10 where(1)-30 where(2)+30]);
+            set_param(hs, 'Position', round(where([1 2 1 2]) + S*[-90 -10 -30 30]));
             conn(hs, 'port', g, 'V');        % the grid's own physical network
             solver_linked = true;
         end
@@ -160,7 +181,7 @@ for i = 1:nb
     if ~keep(i), continue; end
     p = pos(i); is = num2str(i); nm = GP.bus{i};
     if GP.Pload_MW(i) > 0 || GP.shunt_MVAr(i) > 0 || GP.has_src(i)
-        h = add(L.load, ['Load_' nm], p + [30 30], 40, 40);
+        h = add(L.load, ['Load_' nm], p + S*[30 30], 40, 40);
         setp(h, 'Parameterization', {'rated|power', 'component'});
         setp(h, 'Component structure', {'parallel.*rlc|rlc.*parallel', 'series'});
         setp(h, 'Rated voltage', ['GP.V_pu(' is ')*GP.kv(' is ')*1e3'], 'V');
@@ -169,10 +190,10 @@ for i = 1:nb
         setp(h, 'Inductive reactive power', ['max(GP.Qload_MVAr(' is '),0.01)*1e6']);
         setp(h, 'Capacitive reactive power', ['-max(GP.shunt_MVAr(' is ')*GP.V_pu(' is ')^2,1e-3)*1e6']);
         attach(i, h, '~');
-        ground(h, 'n', p + [80 40]);
+        ground(h, 'n', p + S*[80 40]);
     end
     if GP.has_src(i)
-        h = add(L.src, ['Src_' nm], p + [-90 30], 40, 50);
+        h = add(L.src, ['Src_' nm], p + S*[-90 30], 40, 50);
         setp(h, 'Rated voltage', ['GP.Esrc_pu(' is ')*GP.kv(' is ')*1e3'], 'V');
         setp(h, 'Phase shift', ['GP.Esrc_deg(' is ')'], 'deg');
         setp(h, '^Frequency', 'GP.f0', 'Hz');
@@ -181,24 +202,24 @@ for i = 1:nb
         setp(h, 'Short-circuit', ['GP.Ssc_MVA(' is ')*1e6'], 'V*A');
         setp(h, 'X/R', ['GP.XR(' is ')']);
         attach(i, h, '~');
-        ground(h, 'n', p + [-90 90]);
+        ground(h, 'n', p + S*[-90 90]);
     end
     if any(strcmp(o.measure, nm))
-        h = add(L.vsens, ['Vsens_' nm], p + [40 -80], 40, 40);
+        h = add(L.vsens, ['Vsens_' nm], p + S*[40 -80], 40, 40);
         attach(i, h, '~1');
-        g = add(L.gndn, ['VsensGnd_' nm], p + [100 -80], 20, 20);
+        g = add(L.gndn, ['VsensGnd_' nm], p + S*[100 -80], 20, 20);
         conn(h, '~2', g, '~');
-        c = add(L.ps2s, ['V_' nm], p + [40 -130], 30, 20);
+        c = add(L.ps2s, ['V_' nm], p + S*[40 -130], 30, 20);
         conn(h, 'V', c, 'input');
         k = add_block('simulink/Math Operations/Gain', [mdl '/Vpu_' nm], ...
-            'Position', [p(1)+90 p(2)-130 p(1)+130 p(2)-110], ...
+            'Position', round(p([1 2 1 2]) + S*[90 -130 130 -110]), ...
             'Gain', ['1/(GP.kv(' is ')*1e3*sqrt(2/3))']);
         add_line(mdl, ['V_' nm '/1'], ['Vpu_' nm '/1']);
         add_block('simulink/Sinks/Scope', [mdl '/Scope_' nm], ...
-            'Position', [p(1)+150 p(2)-135 p(1)+180 p(2)-105]);
+            'Position', round(p([1 2 1 2]) + S*[150 -135 180 -105]));
         add_line(mdl, ['Vpu_' nm '/1'], ['Scope_' nm '/1']);
         add_block('simulink/Sinks/To Workspace', [mdl '/ToWs_' nm], ...
-            'Position', [p(1)+150 p(2)-95 p(1)+220 p(2)-75], ...
+            'Position', round(p([1 2 1 2]) + S*[150 -95 220 -75]), ...
             'VariableName', ['V_' nm], 'SaveFormat', 'Structure With Time');
         add_line(mdl, ['Vpu_' nm '/1'], ['ToWs_' nm '/1']);
         set_param(k, 'BackgroundColor', 'cyan');
@@ -245,20 +266,20 @@ for k = 1:nl
         setp(h, 'Positive-sequence capacitance', ['GP.C_F_km(' ks ')'], 'F/km');
         setp(h, 'Zero-sequence capacitance', ['0.6*GP.C_F_km(' ks ')'], 'F/km');
         setp(h, 'Number of segments', 1);
-        gl = add(L.ref, ['GND_' bn], p + [10 45], 20, 20);
+        gl = add(L.ref, ['GND_' bn], p + S*[10 45], 20, 20);
         conn(h, 'g1', gl, 'V'); conn(h, 'g2', gl, 'V');
         use_brk = strcmp(o.breakers, 'all') || ...
                   (strcmp(o.breakers, '400') && GP.kv(f) >= 300) || ...
                   (strcmp(o.breakers, 'trip') && GP.trip_s(k) < 1e5);
         n_brk = n_brk + use_brk;
         if use_brk
-            b = add(L.brk, [bn '_CB'], p + [-80 0], 40, 30);
+            b = add(L.brk, [bn '_CB'], p + S*[-80 0], 40, 30);
             setp(b, 'Breaker behavior', {'threshold|CrossingDisable', 'zero.*current|CrossingEnable'});
             setp(b, '^Threshold', 0.5);
             st = add_block('simulink/Sources/Step', [mdl '/' bn '_trip'], ...
-                'Position', [p(1)-160 p(2)-45 p(1)-130 p(2)-25], ...
+                'Position', round(p([1 2 1 2]) + S*[-160 -45 -130 -25]), ...
                 'Time', ['GP.trip_s(' ks ')'], 'Before', '0', 'After', '1', 'SampleTime', '0');
-            cv = add(L.s2ps, [bn '_S2PS'], p + [-115 -45], 25, 20);
+            cv = add(L.s2ps, [bn '_S2PS'], p + S*[-115 -45], 25, 20);
             try, set_param(cv, 'FilteringAndDerivatives', 'zero'); catch, end
             add_line(mdl, [get_param(st, 'Name') '/1'], [get_param(cv, 'Name') '/1']);
             conn(cv, 'output', b, 'vT');
