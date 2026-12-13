@@ -88,6 +88,7 @@ n = n + 1;
 % GUI settings (grid_settings): saved edits are applied by name, reset removes them
 f = grid_settings('file'); bak = '';
 if exist(f, 'file'), bak = [tempname '.json']; copyfile(f, bak); end
+restore = onCleanup(@() restore_settings(f, bak));   % also when a test fails
 S.bus = struct('name', {{'HAIFA'; 'NOSUCH'}}, 'include', [true; false], 'Pload_MW', [1234; 5], ...
     'has_src', [true; false]);
 S.branch = struct('name', {GP.branch(1)}, 'in_service', false, 'trip_s', 0.05);
@@ -142,8 +143,29 @@ assert(numel(G2.bus) == numel(GP.bus));
 nmh = gp_dist_names('HAIFA', 3);
 H = gp_subset(grid_settings('apply', GP), [GP.bus; nmh.buses'], true);
 assert(H.converged && any(strcmp(H.bus, 'HAIFA_LV2')) && ~any(strcmp(H.bus, 'BEERSHEVA_MV')));
-grid_settings('reset');
-if ~isempty(bak), movefile(bak, f); end
+n = n + 1;
+% transformer taps: default nominal (results unchanged); manual tap; automatic tap changer
+G = gp_powerflow(GP);
+assert(all(G.tap == 1) && all(isnan(G.tap_vset)) && max(abs(G.V_pu - GP.V_pu)) < 1e-9);
+kt = find(G.is_trafo & ~G.has_src(G.to), 1); t2 = G.to(kt);   % secondary without a source
+G1 = GP; G1.tap = ones(numel(GP.branch), 1); G1.tap(kt) = 0.95; G1 = gp_powerflow(G1);
+assert(G1.V_pu(t2) > GP.V_pu(t2) + 0.005);      % lower tap -> higher secondary voltage
+G2 = gp_tap_fields(GP); G2.tap_vset(kt) = GP.V_pu(t2) + 0.03; G2 = gp_powerflow(G2);
+assert(abs(G2.V_pu(t2) - G2.tap_vset(kt)) <= G2.tap_step(kt)/2 + 0.01 && G2.tap(kt) < 1);
+S = struct(); S.branch = struct('name', {GP.branch(kt)}, 'tap', 0.975, 'tap_vset', NaN);
+S.dist = struct('station', 'HAIFA', 'enabled', true);
+grid_settings('save', S);
+G = gp_powerflow(grid_settings('apply', GP));
+assert(G.tap(kt) == 0.975 && isnan(G.tap_vset(kt)));
+lv = ~cellfun(@isempty, regexp(G.bus, '_LV\d+$'));
+ktr = strcmp(G.branch, 'HAIFA_TR');
+assert(all(abs(G.V_pu(lv) - 1) < 0.03) && abs(G.V_pu(strcmp(G.bus, 'HAIFA_MV')) - 1.03) < 0.01 && G.tap(ktr) ~= 1);
 n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
+end
+
+function restore_settings(f, bak)
+% the user's models/grid_settings.json back as it was before the tests
+if exist(f, 'file'), delete(f); end
+if ~isempty(bak) && exist(bak, 'file'), movefile(bak, f); end
 end

@@ -249,7 +249,8 @@ for k = 1:nl
         setp(h, 'Rated electrical frequency', 'GP.f0', 'Hz');
         setp(h, 'Winding 1 connection', {'grounded|\.Yg$', ''});
         setp(h, 'Winding 2 connection', {'grounded|\.Yg$', ''});
-        setp(h, 'Primary rated voltage', sprintf('GP.kv(%d)*1e3', f), 'V');
+        % tap: turns ratio tap*kV(from) : kV(to), impedances referred as in gp_powerflow
+        setp(h, 'Primary rated voltage', sprintf('GP.tap(%s)*GP.kv(%d)*1e3', ks, f), 'V');
         setp(h, 'Secondary rated voltage', sprintf('GP.kv(%d)*1e3', t), 'V');
         setp(h, 'Primary winding resistance', ['GP.R_pu(' ks ')/2']);
         setp(h, 'Secondary winding resistance', ['GP.R_pu(' ks ')/2']);

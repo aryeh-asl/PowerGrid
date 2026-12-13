@@ -55,6 +55,7 @@ GP.L_H_km(k, 1) = median(GP.L_H_km(ln));
 GP.C_F_km(k, 1) = median(GP.C_F_km(ln));
 GP.Sn_MVA(k, 1) = 0; GP.R_pu(k, 1) = 0; GP.X_pu(k, 1) = 0;
 GP.trip_s(k, 1) = 1e6; GP.in_service(k, 1) = true; GP.is_trafo(k, 1) = false;
+if isfield(GP, 'tap'), GP = gp_tap_fields(GP); end      % new line: tap fields padded
 end
 
 function v = fget(e, f, d)

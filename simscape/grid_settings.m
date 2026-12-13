@@ -8,7 +8,8 @@ function varargout = grid_settings(cmd, varargin)
 %   f  = grid_settings('file')          % models/grid_settings.json
 %
 %   Saved per substation (by name): include, Pload_MW, Qload_MVAr, shunt_MVAr,
-%   Pgen_MW, Pres_MW, Pstor_MW, Vset_pu, has_src;  per branch: in_service, trip_s;
+%   Pgen_MW, Pres_MW, Pstor_MW, Vset_pu, has_src;  per branch: in_service, trip_s,
+%   transformer taps (tap, tap_vset, tap_step, tap_range - see gp_tap_fields);
 %   new elements added in the GUI (S.added: consumer / source / storage buses with
 %   their connecting line, see gp_add_element), and the simulation options of the
 %   GUI (stop time, units, model name, ...), and the distribution network below the
@@ -90,6 +91,15 @@ if isstruct(S.branch) && isfield(S.branch, 'name')
     end
     if isfield(S.branch, 'trip_s') && numel(S.branch.trip_s) == numel(tf)
         v = S.branch.trip_s(:); GP.trip_s(i(tf)) = v(tf);
+    end
+    if any(isfield(S.branch, {'tap', 'tap_vset', 'tap_step', 'tap_range'}))
+        GP = gp_tap_fields(GP);                  % transformer taps (NaN target = fixed tap)
+        for fld = {'tap', 'tap_vset', 'tap_step', 'tap_range'}
+            if isfield(S.branch, fld{1}) && numel(S.branch.(fld{1})) == numel(tf)
+                v = double(S.branch.(fld{1})(:)); GP.(fld{1})(i(tf)) = v(tf);
+            end
+        end
+        GP = gp_tap_fields(GP);
     end
 end
 if isstruct(S.sim) && isfield(S.sim, 'stop_s') && isscalar(S.sim.stop_s)

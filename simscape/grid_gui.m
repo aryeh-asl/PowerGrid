@@ -271,6 +271,36 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             GP0.trip_s(r) = min(v, 1e6);
             say(sprintf('%s: breaker opens at %s', GP0.branch{r}, ...
                 ternary(v >= 1e5, 'never', sprintf('%.4g s', v))));
+        elseif c >= 10 && c <= 14
+            GP0 = gp_tap_fields(GP0);
+            if ~GP0.is_trafo(r), say('Taps: only transformers have them.'); refresh(); return; end
+            if c > 10
+                if ischar(v) || isstring(v), v = str2double(v); end
+                lim = {[0.8 1.2], [0.9 1.1], [0 20], [0.1 5]};
+                L = lim{c - 10};
+                if ~isscalar(v) || ~isfinite(v) || v < L(1) || v > L(2)
+                    say(sprintf('Allowed range %g .. %g - edit ignored.', L)); refresh(); return
+                end
+            end
+            switch c
+                case 10
+                    if v, GP0.tap_vset(r) = 1.02; else, GP0.tap_vset(r) = NaN; end
+                    say(sprintf('%s: tap %s', GP0.branch{r}, ternary(v, ...
+                        'automatic (target 1.02 pu at the secondary - editable)', 'fixed')));
+                case 11
+                    GP0.tap(r) = v;
+                    say(sprintf('%s: tap %.4f%s', GP0.branch{r}, v, ternary(isnan(GP0.tap_vset(r)), '', ...
+                        ' (start value - the automatic tap changer moves it)')));
+                case 12
+                    GP0.tap_vset(r) = v;
+                    say(sprintf('%s: automatic tap, target %.3f pu', GP0.branch{r}, v));
+                case 13
+                    GP0.tap_range(r) = v/100;
+                    say(sprintf('%s: tap range +-%g %%', GP0.branch{r}, v));
+                case 14
+                    GP0.tap_step(r) = v/100;
+                    say(sprintf('%s: tap step %g %%', GP0.branch{r}, v));
+            end
         end
         changed(true);
     end
@@ -289,8 +319,10 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         S.bus = struct('name', {GP0.bus(:)}, 'include', sel(:));
         for q = 1:size(BF, 1), S.bus.(BF{q, 1}) = GP0.(BF{q, 1})(:); end
         S.bus.has_src = logical(GP0.has_src(:));
+        GP0 = gp_tap_fields(GP0);
         S.branch = struct('name', {GP0.branch(:)}, 'in_service', logical(GP0.in_service(:)), ...
-            'trip_s', GP0.trip_s(:));
+            'trip_s', GP0.trip_s(:), 'tap', GP0.tap(:), 'tap_vset', GP0.tap_vset(:), ...
+            'tap_step', GP0.tap_step(:), 'tap_range', GP0.tap_range(:));
         S.dist = [];
         if ~isempty(DIST), S.dist = DIST; end
         S.added = [];
@@ -649,11 +681,13 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         d = dget(GP0.bus{c(r)});
         if col == 1
             d.enabled = logical(v);
+        elseif col == 11
+            d.taps = logical(v);
         else
             if ischar(v) || isstring(v), v = str2double(v); end
             if ~isscalar(v) || ~isfinite(v), say('Not a number - edit ignored.'); refresh(); return; end
             fl = {5, 'mv_kv', 1; 6, 'n_dc', 1; 7, 'feeder_km', 1; 8, 'feeder_MW', 1; ...
-                  9, 'mv_share', 0.01; 10, 'cap_share', 0.01};
+                  9, 'mv_share', 0.01; 10, 'cap_share', 0.01; 12, 'mv_vset', 1; 13, 'lv_vset', 1};
             m = find([fl{:, 1}] == col, 1);
             if isempty(m), return; end
             d.(fl{m, 2}) = v*fl{m, 3};
@@ -662,14 +696,15 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         if ~isequal(d0, d), say('Value limited to its allowed range.'); end
         dset(d);
         say(sprintf('Distribution %s: %s', d.station, ternary(d.enabled, sprintf( ...
-            '%g kV, %d centres, feeders %g km / %g MW, MV %g %%, capacitors %g %% of Q', d.mv_kv, ...
-            d.n_dc, d.feeder_km, d.feeder_MW, 100*d.mv_share, 100*d.cap_share), 'off')));
+            '%g kV, %d centres, feeders %g km / %g MW, MV %g %%, capacitors %g %% of Q, taps %s', d.mv_kv, ...
+            d.n_dc, d.feeder_km, d.feeder_MW, 100*d.mv_share, 100*d.cap_share, ternary(d.taps, ...
+            sprintf('auto (MV %.3f, LV %.3f pu)', d.mv_vset, d.lv_vset), 'fixed at nominal')), 'off')));
         drow = r;
         changed(true);
     end
     function refreshDist(ru, rnd)
         c = distCand(); nc = numel(c);
-        T = cell(nc, 14);
+        T = cell(nc, 17);
         Vlf = containers.Map('KeyType', 'char', 'ValueType', 'double');
         if ~isempty(LF), for q = 1:numel(LF.bus), Vlf(LF.bus{q}) = LF.V_pu(q); end, end
         for r = 1:nc
@@ -685,16 +720,18 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             vs = ''; if ~isnan(vmin), vs = num2str(rnd(ternary(ru, vmin*d.lv_kv, vmin), 3)); end
             T(r, :) = {d.enabled, st, reg{i}, rnd(P/ternary(ru, 1, Sb), 1 + 3*~ru), d.mv_kv, n, ...
                 d.feeder_km, d.feeder_MW, rnd(100*d.mv_share, 1), rnd(100*d.cap_share, 1), ...
+                d.taps, d.mv_vset, d.lv_vset, ...
                 75*max(1, ceil(hypot(P, Q)/(0.7*75))), units630, ...
                 round((1 - d.mv_share)*P*1e3/4.4), vs};
         end
         tdi.Data = T;
         [tdi.ColumnName, tdi.ColumnWidth] = headers({'Take part', 'Station', 'Region', ...
             ['Demand' ternary(ru, ' [MW]', ' [pu]')], 'MV [kV]', 'Centres', 'Feeder [km]', ...
-            'Feeder cap. [MW]', 'MV consumers [%]', 'Capacitors [% of Q]', 'HV/MV [MVA]', ...
+            'Feeder cap. [MW]', 'MV consumers [%]', 'Capacitors [% of Q]', 'Auto taps', ...
+            'MV target [pu]', 'LV target [pu]', 'HV/MV [MVA]', ...
             'MV/LV units [630 kVA]', 'LV consumers (approx.)', ['V LV min' ternary(ru, ' [kV]', ' [pu]')]}, ...
-            [50, 85, 55, 60, 45, 50, 50, 55, 70, 70, 55, 70, 75, 60]);
-        tdi.ColumnEditable = [true false(1, 3) true(1, 6) false(1, 4)];
+            [50, 85, 55, 60, 45, 50, 50, 55, 70, 70, 45, 55, 55, 55, 70, 75, 60]);
+        tdi.ColumnEditable = [true false(1, 3) true(1, 9) false(1, 4)];
         % map: dots of the distribution buses in the load flow
         dm = [];
         if ~isempty(LF) && isfield(LF, 'lat'), dm = ~ismember(LF.bus, GP0.bus); end
@@ -731,10 +768,16 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
                 E(end+1, :) = {nm{1}, kind, num2str(G.kv(b)), '', pu(G.Pload_MW(b)), pu(G.Qload_MVAr(b)), v}; %#ok<AGROW>
             elseif ~isempty(k)
                 kvs = sprintf('%g/%g', G.kv(G.from(k)), G.kv(G.to(k)));
+                tps = '';
+                if G.is_trafo(k) && ~isempty(LF) && isfield(LF, 'tap')
+                    kk = find(strcmp(LF.branch, nm{1}), 1);
+                    if ~isempty(kk), tps = sprintf(', tap %.4f (%+d)', LF.tap(kk), ...
+                            round((LF.tap(kk) - 1)/LF.tap_step(kk))); end
+                end
                 if G.is_trafo(k) && G.kv(G.to(k)) < 1
-                    kind = 'MV/LV transformers'; rt = sprintf('%d x 630 kVA', round(G.Sn_MVA(k)/0.63));
+                    kind = ['MV/LV transformers' tps]; rt = sprintf('%d x 630 kVA', round(G.Sn_MVA(k)/0.63));
                 elseif G.is_trafo(k)
-                    kind = 'HV/MV transformers'; rt = sprintf('%d x 75 MVA', round(G.Sn_MVA(k)/75));
+                    kind = ['HV/MV transformers' tps]; rt = sprintf('%d x 75 MVA', round(G.Sn_MVA(k)/75));
                 else
                     kind = 'MV feeders'; kvs = sprintf('%g', G.kv(G.from(k)));
                     rt = sprintf('%d x %g km', round(0.15/G.R_ohm_km(k)), G.len_km(k));
@@ -831,12 +874,30 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         fb = GP0.from(:); tb = GP0.to(:);
         typ = repmat({'line'}, nl, 1); typ(logical(GP0.is_trafo(:))) = {'trafo'};
         kvl = max(GP0.kv(fb), GP0.kv(tb)); kvl = kvl(:);
+        GP0 = gp_tap_fields(GP0);
+        tr = logical(GP0.is_trafo(:));
+        TP = repmat({''}, nl, 6);                % taps: transformers only
+        for k = find(tr)'
+            tl = ''; pz = '';
+            if ~isempty(LF) && isfield(LF, 'tap')
+                kk = find(strcmp(LF.branch, GP0.branch{k}), 1);
+                if ~isempty(kk)
+                    tl = rnd(LF.tap(kk), 4);
+                    pz = sprintf('%+d', round((LF.tap(kk) - 1)/GP0.tap_step(k)));
+                end
+            end
+            vs = ''; if ~isnan(GP0.tap_vset(k)), vs = rnd(GP0.tap_vset(k), 3); end
+            TP(k, :) = {rnd(GP0.tap(k), 4), vs, rnd(100*GP0.tap_range(k), 2), rnd(100*GP0.tap_step(k), 3), tl, pz};
+        end
         tbr.Data = [num2cell(logical(GP0.in_service(:))), GP0.branch(:), GP0.bus(fb), GP0.bus(tb), ...
             num2cell(kvl), typ, num2cell(rnd(GP0.len_km(:), 1)), num2cell(GP0.trip_s(:)), ...
-            num2cell(act(fb) & act(tb) & logical(GP0.in_service(:)))];
+            num2cell(act(fb) & act(tb) & logical(GP0.in_service(:))), ...
+            num2cell(tr & ~isnan(GP0.tap_vset(:))), TP];
         [tbr.ColumnName, tbr.ColumnWidth] = headers({'In service', 'Branch', 'From', 'To', 'kV', ...
-            'Type', 'km', 'Trip at [s] (1e6 = never)', 'In model'}, [55, 140, 85, 85, 40, 50, 50, 90, 55]);
-        tbr.ColumnEditable = [true false(1, 6) true false];
+            'Type', 'km', 'Trip at [s] (1e6 = never)', 'In model', 'Auto tap', 'Tap [pu]', ...
+            'Target V [pu]', 'Tap range [+-%]', 'Tap step [%]', 'Tap in load flow', 'Position [steps]'}, ...
+            [55, 140, 85, 85, 40, 50, 50, 90, 55, 45, 60, 60, 60, 50, 60, 65]);
+        tbr.ColumnEditable = [true false(1, 6) true false true(1, 5) false(1, 2)];
         % added elements
         D = cell(numel(ADD), 11);
         for q = 1:numel(ADD)

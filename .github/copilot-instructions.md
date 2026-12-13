@@ -41,6 +41,9 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
     LV buses ST_LV# (equivalents), moving the station demand down. Settings `S.dist` (`gp_dist_defaults`,
     `gp_dist_names`); applied LAST in grid_settings('apply') unless appdata(0,'grid_settings_nodist') is set
     (grid_gui works on the transmission GP and adds the distribution itself; it passes the bus names to the builder).
+  - Transformer taps: per-branch GP.tap (ratio, from side), GP.tap_vset (NaN = fixed, else OLTC target at the to bus),
+    GP.tap_step, GP.tap_range (`gp_tap_fields` pads them). gp_powerflow runs an outer tap loop; the builder sets the
+    transformer primary rated voltage to GP.tap(k)*GP.kv(from)*1e3 (same turns ratio and referred impedance).
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 14 tests (also run in GNU Octave).
 

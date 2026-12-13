@@ -29,6 +29,10 @@ function [GP, info] = gp_distribution(GP, D)
 %     mv_share   share of the demand taken by MV consumers (0..1, default 0.25)
 %     cap_share  capacitors at the centres, share of the demand's Q (default 0.8)
 %     lv_kv      LV voltage [kV]          (default 0.4)
+%     taps       automatic taps (default true): HV/MV on-load tap changer
+%                (+-10 %, 1.25 % steps) holds the MV busbar at mv_vset, the MV/LV
+%                transformers (+-5 %, 2.5 % steps) are set for lv_vset at LV
+%     mv_vset, lv_vset   target voltages [pu]  (defaults 1.03, 1.00)
 %
 %   info(k): .station, .buses (names of the new buses), .branches
 %   Solved fields (V_pu, ...) are removed: run gp_powerflow / gp_subset after.
@@ -44,6 +48,7 @@ solved = {'V_pu', 'Ang_deg', 'Psrc_MW', 'Qsrc_MVAr', 'XR', 'Ssc_MVA', 'Esrc_pu',
           'Pload_eff_MW', 'subset'};
 GP = rmfield(GP, intersect(solved, fieldnames(GP)));
 GP.bus = GP.bus(:); GP.branch = GP.branch(:);
+GP = gp_tap_fields(GP);
 for k = 1:numel(D)
     d = gp_dist_defaults(D(k), GP);
     if ~d.enabled, continue; end
@@ -63,6 +68,7 @@ for k = 1:numel(D)
     mv = numel(GP.bus);
     Sn = 75*max(1, ceil(hypot(P, Q)/(0.7*75)));
     GP = addbr(GP, names.branches{1}, s, mv, 0, Sn, 0.004, 0.12);
+    GP = settap(GP, d.taps, d.mv_vset, 0.0125, 0.10);
     for j = 1:n
         a = 2*pi*(j - 0.5)/n + pi/2;              % centres on a ring around the station
         Pj = P/n; Qj = Q/n;
@@ -82,6 +88,7 @@ for k = 1:numel(D)
         GP.Pload_MW(lv) = Pl; GP.Qload_MVAr(lv) = Ql;
         Sd = 0.63*max(1, ceil(hypot(Pl, Ql)/(0.7*0.63)));
         GP = addbr(GP, names.branches{1 + n + j}, dc, lv, 0, Sd, 0.01, 0.05);
+        GP = settap(GP, d.taps, d.lv_vset, 0.025, 0.05);
     end
     info(end+1) = struct('station', st, 'buses', {names.buses}, 'branches', {names.branches}); %#ok<AGROW>
 end
@@ -104,4 +111,12 @@ GP.branch{k, 1} = nm; GP.from(k, 1) = f; GP.to(k, 1) = t;
 GP.len_km(k, 1) = len; GP.R_ohm_km(k, 1) = R; GP.L_H_km(k, 1) = L; GP.C_F_km(k, 1) = C;
 GP.Sn_MVA(k, 1) = Sn; GP.R_pu(k, 1) = Rpu; GP.X_pu(k, 1) = Xpu;
 GP.trip_s(k, 1) = 1e6; GP.in_service(k, 1) = true; GP.is_trafo(k, 1) = Sn > 0;
+GP.tap(k, 1) = 1; GP.tap_vset(k, 1) = NaN; GP.tap_step(k, 1) = 0.0125; GP.tap_range(k, 1) = 0.10;
+end
+
+function GP = settap(GP, auto, vset, step, range)
+% tap changer of the last branch: automatic (target vset) or fixed at nominal
+k = numel(GP.branch);
+GP.tap_step(k) = step; GP.tap_range(k) = range;
+if auto, GP.tap_vset(k) = vset; else, GP.tap_vset(k) = NaN; end
 end
