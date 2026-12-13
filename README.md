@@ -141,6 +141,19 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 
 ### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
+#### 🖱️ ממשק גרפי – בחירת תחנות, pu / יחידות אמיתיות
+```matlab
+setup_powergrid
+grid_gui
+```
+- **טבלת התחנות**: סמנו `Include` לתחנות שמשתתפות (או לחצו על תחנה במפה). כפתורים: All, None, 400 kV, North/Center/South, Invert.
+- **זרימת עומס** של הרשת הנבחרת מתעדכנת מיד (`gp_subset`): תחנות שנותקו מתחנת ה-swing מסומנות בכתום ומושמטות;
+  אם תחנת ה-swing הוסרה – הגנרטור הגדול שנשאר מחליף אותה.
+- **pu / Real**: עומס, ייצור, מתח, הפסדים ותחנת ה-swing ב-pu (בסיס 100 MVA) או ב-MW / kV. אותה בחירה קובעת את
+  יחידות ה-Scope במודל (pu או kV) ואת התוויות במפת התוצאות.
+- **Build model** → `build_ee_grid_model('buses', ..., 'units', ...)`; **Run** → `run_ee_grid` ואז `plot_ee_map`.
+  המודל זוכר את הבחירה (ה-InitFcn מריץ את `gp_subset`), ושינויים ב-`models/IsraelGrid_params.m` עדיין נכנסים לתוקף.
+
 #### ‼️ MATLAB R2026a ואילך: מודל הרשת ב-Simscape Electrical (`ee_lib`)
 ב-R2026a הוסרה הספרייה **Specialized Power Systems** (powerlib), ולכן `models/IsraelGrid.mdl` לא נפתח בגרסאות האלה
 ("The Specialized Power Systems library has been removed in R2026a"). לגרסאות האלה יש בונה מודל

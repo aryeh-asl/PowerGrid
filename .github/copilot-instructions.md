@@ -25,8 +25,12 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
   - `ee_map_xy` (Web Mercator canvas coords used for block placement), `ee_map_background`
     (geobasemap image -> Simulink image annotation behind the blocks), `plot_ee_map(out)` (results on a map,
     time slider). These three are NOT yet tested in MATLAB.
+  - `grid_gui`: uifigure GUI - include/exclude substations (table + click on map), pu vs real units,
+    Build/Run/Results. Uses `gp_subset(GP, keep)` (reduced GP, connected part with the swing bus, load flow
+    re-solved) and builder options 'buses' (model InitFcn re-applies gp_subset) and 'units' ('pu'|'kV' scopes;
+    `ee_vscale` converts logged data back to pu). NOT yet tested in MATLAB.
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
-- `tests/run_tests.m` – 13 tests (also run in GNU Octave).
+- `tests/run_tests.m` – 14 tests (also run in GNU Octave).
 
 ## R2026a/R2026b facts learned
 - Drop-down parameters return enum values, not labels: lines `ee.enum.lines.parameterization3ph.posZeroSeqParam`,

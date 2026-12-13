@@ -4,6 +4,7 @@ function fig = plot_ee_map(out, varargin)
 %   out = run_ee_grid;            % or out = sim('IsraelGridSimscape');
 %   plot_ee_map(out)
 %   plot_ee_map(out, 'basemap', 'satellite', 'vlim', [0.9 1.1])
+%   plot_ee_map(out, 'units', 'kV')    % labels in kV (line-to-line RMS); colours stay pu
 %
 %   Lines: 400 kV red, 161 kV blue (transformers dashed).  Buses with a voltage
 %   sensor (build_ee_grid_model 'measure', e.g. 'all') are coloured by their
@@ -12,7 +13,7 @@ function fig = plot_ee_map(out, varargin)
 %   opened (GP.trip_s earlier than the shown time) turn grey; branches that are not
 %   in the simulated model (partial 'nbus' models) are dotted grey.  Labels:
 %   400 kV buses to the left of the point (dark red), 161 kV to the right (blue).
-o = struct('basemap', 'streets-light', 'vlim', [0.9 1.1], 'step', 0.005);
+o = struct('basemap', 'streets-light', 'vlim', [0.9 1.1], 'step', 0.005, 'units', 'pu');
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k+1}; end
 GP = evalin('base', 'GP');
 net = israel_grid('2025');
@@ -23,7 +24,7 @@ bi = @(n) find(strcmp(names, n), 1);
 v = out.who; v = v(strncmp(v, 'V_', 2));
 tend = out.tout(end);
 tg = (1/50:o.step:tend)';
-VA = nan(numel(tg), numel(v)); vb = zeros(1, numel(v));
+VA = nan(numel(tg), numel(v)); vb = zeros(1, numel(v)); vkv = zeros(1, numel(v));
 for k = 1:numel(v)
     s = out.get(v{k}); y = s.signals.values; tt = s.time;
     if ndims(y) == 3, y = reshape(y, [], size(y, 3)).'; end
@@ -33,6 +34,10 @@ for k = 1:numel(v)
         if any(w), VA(j, k) = mean(max(abs(y(w, :)), [], 1)); end
     end
     vb(k) = bi(v{k}(3:end));
+    kvk = GP.kv(strcmp(GP.bus, v{k}(3:end)));
+    try, mname = out.SimulationMetadata.ModelInfo.ModelName; catch, mname = ''; end
+    VA(:, k) = VA(:, k) * ee_vscale(mname, v{k}(3:end), kvk);   % -> pu
+    vkv(k) = kvk; %#ok<AGROW>
 end
 
 % ---- map
@@ -90,7 +95,11 @@ show(numel(tg));
     function show(j)
         hs.CData = VA(j, :)';
         for kk = 1:numel(v)
-            txt(kk).String = sprintf('%s %.3f', v{kk}(3:end), VA(j, kk));
+            if strcmpi(o.units, 'pu')
+                txt(kk).String = sprintf('%s %.3f', v{kk}(3:end), VA(j, kk));
+            else                              % pu x base = line-to-line RMS kV
+                txt(kk).String = sprintf('%s %.1f kV', v{kk}(3:end), VA(j, kk)*vkv(kk));
+            end
         end
         for kk = 1:nl
             if isgraphics(hl(kk)) && inmdl(kk)

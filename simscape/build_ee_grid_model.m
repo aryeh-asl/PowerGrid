@@ -44,6 +44,11 @@ function mdl = build_ee_grid_model(varargin)
 %   'blockscale'  block size factor (default 2), blocks get a black frame,
 %                 coloured fill by type and bold names
 %   'measure'     bus names with a voltage sensor, or 'all'
+%   'buses'       substations that take part (cell of names); the others are left
+%                 out and the load flow is re-solved for the reduced network
+%                 (GP_SUBSET, also run by the model's InitFcn).  Used by GRID_GUI.
+%   'units'       'pu' (default) - scopes show voltage in pu of rated phase peak;
+%                 'kV' - scopes show the instantaneous phase voltage in kV
 %   'nbus'        N - build only the first N buses reached from the swing bus
 %                 (breadth-first, so the part is connected) and the branches
 %                 between them; for size/memory tests (run_ee_grid 'ladder')
@@ -51,6 +56,7 @@ t_build = tic;
 o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
            'formulation', 'freqtime', 'nbus', inf, 'steadystate', false, ...
            'map', [], 'basemap', 'streets-light', 'fade', 0.45, 'blockscale', 2, ...
+           'buses', {{}}, 'units', 'pu', ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -63,6 +69,13 @@ if ~exist('IsraelGrid_params', 'file')
 end
 evalin('base', 'IsraelGrid_params;');
 GP = evalin('base', 'GP');
+initcmd = 'IsraelGrid_params';
+if ~isempty(o.buses)                         % chosen substations only
+    GP = gp_subset(GP, o.buses);
+    assignin('base', 'GP', GP);
+    initcmd = sprintf('IsraelGrid_params; GP = gp_subset(GP, {%s}, true);', ...
+        strjoin(strcat('''', GP.bus(:)', ''''), ','));
+end
 nb = numel(GP.bus); nl = numel(GP.branch);
 if ischar(o.measure) && strcmpi(o.measure, 'all'), o.measure = GP.bus; end
 if isempty(o.map), o.map = o.open; end
@@ -105,8 +118,8 @@ if o.save && exist(slx, 'file'), delete(slx); end   % rebuilt below; avoids the 
 new_system(mdl);
 if o.open, open_system(mdl); end
 set_param(mdl, 'Solver', 'ode23t', 'StopTime', num2str(GP.stop_s), 'MaxStep', '1e-3', ...
-    'PreLoadFcn', 'try, IsraelGrid_params; catch e, warning(e.message); end', ...
-    'InitFcn', 'IsraelGrid_params');
+    'PreLoadFcn', ['try, ' initcmd '; catch e, warning(e.message); end'], ...
+    'InitFcn', initcmd);
 if o.map                                     % map first: blocks are drawn on top of it
     try
         ee_map_background(mdl, 'basemap', o.basemap, 'fade', o.fade);
@@ -127,6 +140,10 @@ anchor = cell(nb,1);                         % {block handle, port label} of eac
         w = w*S; hgt = hgt*S;
         h = add_block(lib, [mdl '/' nm], 'Position', round([p(1) p(2) p(1)+w p(2)+hgt]));
         style(h, lib);
+    end
+    function g = vgain(is)                   % sensor [V] -> scope units
+        if strcmpi(o.units, 'kV'), g = '1e-3';
+        else, g = ['1/(GP.kv(' is ')*1e3*sqrt(2/3))']; end
     end
     function style(h, lib)                   % visible on top of the map
         col = 'white';
@@ -213,7 +230,7 @@ for i = 1:nb
         conn(h, 'V', c, 'input');
         k = add_block('simulink/Math Operations/Gain', [mdl '/Vpu_' nm], ...
             'Position', round(p([1 2 1 2]) + S*[90 -130 130 -110]), ...
-            'Gain', ['1/(GP.kv(' is ')*1e3*sqrt(2/3))']);
+            'Gain', vgain(is));
         add_line(mdl, ['V_' nm '/1'], ['Vpu_' nm '/1']);
         add_block('simulink/Sinks/Scope', [mdl '/Scope_' nm], ...
             'Position', round(p([1 2 1 2]) + S*[150 -135 180 -105]));

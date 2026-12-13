@@ -75,5 +75,15 @@ assert(GP.converged && GP.losses_MW > 0);
 run(fullfile(tmp, 'TestFreq_params.m'));
 assert(isequal(FP.dP_MW, [575 0 0]));
 n = n + 1;
+% station selection (gp_subset): full set = original load flow; isolated bus dropped;
+% swing bus removed -> largest generator takes over
+[G, inf1] = gp_subset(GP, true(numel(GP.bus), 1), true);
+assert(max(abs(G.V_pu - GP.V_pu)) < 1e-9 && isempty(inf1.dropped));
+[G, inf2] = gp_subset(GP, {'HAD400','HAG400','HAD161','HAG161','HAIFA','EILAT'}, true);
+assert(numel(G.bus) == 5 && isequal(inf2.dropped, {'EILAT'}) && G.converged);
+assert(all(G.from >= 1 & G.from <= 5 & G.to >= 1 & G.to <= 5));
+G = gp_subset(GP, ~strcmp(GP.bus, GP.slack), true);
+assert(~strcmp(G.slack, GP.slack) && G.converged);
+n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
 end

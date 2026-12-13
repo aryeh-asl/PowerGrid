@@ -119,6 +119,8 @@ try
             a1 = max(abs(y(tt <= tt(1) + T, :)), [], 1);
             a2 = max(abs(y(tt >= tt(end) - T, :)), [], 1);
             vlf = GP.V_pu(strcmp(GP.bus, v{k}(3:end)));
+            fs = ee_vscale(mdl, v{k}(3:end), GP.kv(strcmp(GP.bus, v{k}(3:end))));
+            a1 = a1*fs; a2 = a2*fs;                  % always printed in pu
             fprintf('  %-12s  %s    %s    %6.3f\n', v{k}(3:end), sprintf('%6.3f', a1), sprintf('%6.3f', a2), vlf);
             logline('V %-10s first cycle %s | last cycle %s | load flow %.3f pu', v{k}(3:end), ...
                 sprintf('%6.3f', a1), sprintf('%6.3f', a2), vlf);
