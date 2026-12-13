@@ -615,17 +615,17 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             else
                 hb{q} = BF{q, 2};
             end
-            X(:, q) = num2cell(rnd(x, 1 + 3*~ru));
+            X(:, q) = num2cell(rnd(x, ternary(BF{q, 3}, 1 + 3*~ru, 3)));   % Vset: 3 decimals
         end
         fmt = @(x, d) arrayfun(@(y) num2str(rnd(y, d)), x, 'UniformOutput', false);
         Vs = fmt(Vd, 3 - 2*ru); Vs(isnan(Vd)) = {''};
         As = fmt(A, 2); As(isnan(A)) = {''};
         tbl.Data = [num2cell(sel), GP0.bus(:), num2cell(GP0.kv(:)), reg(:), X(:, 1:2), ...
             num2cell(logical(GP0.has_src(:))), X(:, 3:end), Vs, As];
-        tbl.ColumnName = [{'Include', 'Bus', 'kV', 'Region'}, hb(1:2), {'Source'}, hb(3:end), ...
-            {['V' vu], 'Angle [deg]'}];
+        [tbl.ColumnName, tbl.ColumnWidth] = headers([{'Include', 'Bus', 'kV', 'Region'}, hb(1:2), ...
+            {'Source'}, hb(3:end), {['V' vu], 'Angle [deg]'}], ...
+            [50, 85, 35, 55, 60, 60, 50, 55, 55, 55, 55, 50, 55, 55]);
         tbl.ColumnEditable = [true false(1, 3) true(1, 3) true(1, size(BF, 1) - 2) false(1, 2)];
-        tbl.ColumnWidth = {50, 85, 35, 55, 72, 72, 50, 62, 62, 62, 62, 62, 60, 62};
         % lines / transformers
         fb = GP0.from(:); tb = GP0.to(:);
         typ = repmat({'line'}, nl, 1); typ(logical(GP0.is_trafo(:))) = {'trafo'};
@@ -633,10 +633,9 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         tbr.Data = [num2cell(logical(GP0.in_service(:))), GP0.branch(:), GP0.bus(fb), GP0.bus(tb), ...
             num2cell(kvl), typ, num2cell(rnd(GP0.len_km(:), 1)), num2cell(GP0.trip_s(:)), ...
             num2cell(act(fb) & act(tb) & logical(GP0.in_service(:)))];
-        tbr.ColumnName = {'In service', 'Branch', 'From', 'To', 'kV', 'Type', 'km', ...
-            'Trip at [s] (1e6=never)', 'In model'};
+        [tbr.ColumnName, tbr.ColumnWidth] = headers({'In service', 'Branch', 'From', 'To', 'kV', ...
+            'Type', 'km', 'Trip at [s] (1e6 = never)', 'In model'}, [55, 140, 85, 85, 40, 50, 50, 90, 55]);
         tbr.ColumnEditable = [true false(1, 6) true false];
-        tbr.ColumnWidth = {70, 140, 85, 85, 40, 50, 50, 140, 65};
         % added elements
         D = cell(numel(ADD), 11);
         for q = 1:numel(ADD)
@@ -650,10 +649,10 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
                 ternary(act(i), 'yes', 'no'), rnd(lat(i), 4), rnd(lon(i), 4)};
         end
         tad.Data = D;
-        tad.ColumnName = {'Name', 'Type', 'Connected to', 'kV', 'Line [km]', ['P' up], ['Q' uq], ...
-            ['V' vu], 'In model', 'Lat', 'Lon'};
+        [tad.ColumnName, tad.ColumnWidth] = headers({'Name', 'Type', 'Connected to', 'kV', 'Line [km]', ...
+            ['P' up], ['Q' uq], ['V' vu], 'In model', 'Lat', 'Lon'}, ...
+            [75, 170, 85, 40, 55, 60, 60, 60, 55, 70, 70]);
         tad.ColumnEditable = [false(1, 4) true false(1, 4) true true];
-        tad.ColumnWidth = {75, 170, 90, 40, 65, 65, 65, 65, 55, 70, 70};
         % map colours: included -> voltage colour (or orange), excluded grey
         C = repmat([0.75 0.75 0.75], nb, 1);
         for i = find(sel)'
@@ -758,4 +757,17 @@ function km = routeKm(la1, lo1, la2, lo2)
 % line length: great-circle distance + 15 % (routing), at least 1 km
 d = 6371*acos(min(1, sind(la1)*sind(la2) + cosd(la1)*cosd(la2)*cosd(lo1 - lo2)));
 km = max(1, round(1.15*d*10)/10);
+end
+
+function [names, w] = headers(names, minw)
+% column headers on two or more lines where needed ('Load P [MW]' -> 'Load P' / '[MW]',
+% 'In service' -> 'In' / 'service') and column widths wide enough for every header line
+names = regexprep(names, ' (\[|\()', '\n$1');            % units / remarks on their own line
+names = regexprep(names, '^(\w+) (\w+)$', '$1\n$2');       % two words: one per line
+names = strrep(names, '\n', newline);
+w = cell(1, numel(names));
+for k = 1:numel(names)
+    L = strsplit(names{k}, newline);
+    w{k} = max(minw(k), ceil(7.5*max(cellfun(@numel, L))) + 14);  % ~7.5 px per character
+end
 end
