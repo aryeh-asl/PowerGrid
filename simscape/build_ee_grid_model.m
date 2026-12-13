@@ -209,6 +209,14 @@ for k = 1:nl
         setp(h, '^Leakage reactance', {'include', 'exclude'});
         setp(h, 'Primary leakage', ['GP.X_pu(' ks ')/2']);
         setp(h, 'Secondary leakage', ['GP.X_pu(' ks ')/2']);
+        % Magnetizing branch: both default to Exclude in R2026a, which leaves the
+        % core's magnetic circuit without a path - with two or more transformers
+        % Simscape then cannot solve for the core flux/MMF.  500 pu each.
+        setp(h, '^Magnetizing reactance', {'include', 'exclude'});
+        setp(h, '^Magnetic saturation', {'none', 'table'});
+        setp(h, 'Shunt magnetizing reactance', 500);
+        setp(h, '^Magnetizing resistance', {'include', 'exclude'});
+        setp(h, 'Shunt magnetizing resistance', 500);
         attach(f, h, '~1');
         attach(t, h, '~2');
     else
