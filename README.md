@@ -80,6 +80,7 @@ PowerGrid/
 │   ├── freq_params.m              חישוב פרמטרים מהרשת
 │   ├── freq_sim.m                 אותו מודל כקוד (לבדיקה / בלי Simulink)
 │   └── export_frequency_mdl.m     יצוא המודל לקובץ ‎.mdl
+├── studies/subsea_vs_storage.m  מחקר: כבל תת-ימי דרום–מרכז מול אגירה במרכז (פרק 13 בתזה)
 ├── tests/run_tests.m          18 בדיקות רגרסיה
 ├── docs/                      תיאור אקדמי מלא (עברית, Word / Markdown) ומקורות (RIS / BibTeX)
 └── results/                   פלטים (קבצי MATPOWER, ‎.slx, ‎.mat)
@@ -385,7 +386,20 @@ G.V_pu(strcmp(G.bus, 'HAIFA_LV1'))                   % מתח אצל צרכני 
 > **מצב בדיקה:** בדיקות 17–18 ב-`run_tests` מאמתות ששמירת הצריכה, מתח 33 ק"ו בדרום, התכנסות זרימת העומסים ומתחי היעד מתקיימים.
 > רשת החלוקה עוד לא הורצה במודל Simscape ב-MATLAB.
 
-### 7. MATPOWER
+### 7. מחקר: כבל תת-ימי מהדרום למרכז, או אגירה במרכז?
+הסקריפט `studies/subsea_vs_storage.m` משווה בין שתי חלופות:
+- **כבל HVDC תת-ימי** של 900 MW מאשקלון (רוטנברג) לאחת משלוש נקודות נחיתה: שורק, מורשה או קיסריה. אלה אזורי הנחיתה בבקשת המידע של נגה מאפריל 2023.
+- **אגירה של 900 MW / ‏3,600 MWh בגוש דן.**
+
+ההשוואה נעשית בשלושה תרחישים. הסקריפט גם פותר את בעיית ההשקעה המשותפת (החלטת כבל, ובנוסף כמות אגירה אופטימלית) במניה מלאה של החלטת הכבל ובתוכנית ליניארית אחת לכל החלטה.
+```matlab
+addpath studies
+S = subsea_vs_storage();                                % ~2 דקות
+subsea_vs_storage('stor_cost_mw_yr', 40e3, 'sweep', []); % רגישות
+```
+התוצאות, הניסוח המתמטי והמקורות מופיעים בפרק 13 של `docs/thesis_chapter_he.md`. הפלט המלא של ההרצות נמצא ב-`docs/sources/subsea_vs_storage_runs.txt`.
+
+### 8. MATPOWER
 ```matlab
 export_matpower(net, 'results/case_israel.m');          % ואז: runpf('case_israel')
 export_matpower(net, 'results/case_h13.m', R, 3, 13);   % תמונת מצב של שעה מתוך OPF
@@ -402,5 +416,5 @@ export_matpower(net, 'results/case_h13.m', R, 3, 13);   % תמונת מצב של
 
 ## תיעוד
 תיאור מלא ברמה אקדמית נמצא ב-`docs/thesis_chapter_he.docx` (וב-`docs/thesis_chapter_he.md`). הוא כולל את מודל הנתונים,
-הניסוח המתמטי של כל השיטות, הממשק הגרפי ורשת החלוקה (פרקים 11–12), מצב האימות והמגבלות.
+הניסוח המתמטי של כל השיטות, הממשק הגרפי ורשת החלוקה (פרקים 11–12), מחקר הכבל התת-ימי מול אגירה במרכז (פרק 13), מצב האימות והמגבלות.
 המקורות זמינים ב-`docs/references.ris` (לייבוא ל-ProQuest RefWorks) וב-`docs/references.bib`.

@@ -1,0 +1,164 @@
+# subsea_vs_storage - full run output (GNU Octave 8.4.0, 2026-12-13)
+
+=================== study_base
+% S = subsea_vs_storage();
+
+scenario               alt alternative                            km    capex   cost/y benefit/y     net/y    B/C     curt     shed     CO2   util
+                                                                           M$       M$        M$        M$             GWh      GWh      Mt       
+S1 2030                A0  base case                             NaN        0      0.0       0.0       0.0    NaN     1021      0.0   34.03    NaN
+S1 2030                C1  subsea cable to Sorek                  47      383     31.2       2.1     -29.1   0.07      962      0.0   34.04   0.12
+S1 2030                C2  subsea cable to Morasha                79      454     37.0       6.0     -31.0   0.16      929      0.0   34.00   0.22
+S1 2030                C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2       4.4     -39.8   0.10      942      0.0   34.00   0.22
+S1 2030                SC  storage in the centre                 NaN      NaN     63.0      10.1     -52.9   0.16     1030      0.0   34.01    NaN
+S1 2030                SS  storage in the south                  NaN      NaN     63.0      51.6     -11.4   0.82      238      0.0   33.71    NaN
+S2 2030, N-1 reserve   A0  base case                             NaN        0      0.0       0.0       0.0    NaN     2054     79.2   34.52    NaN
+S2 2030, N-1 reserve   C1  subsea cable to Sorek                  47      383     31.2      29.3      -1.9   0.94     2009     77.3   34.45   0.32
+S2 2030, N-1 reserve   C2  subsea cable to Morasha                79      454     37.0     292.9     255.9   7.92     1946     22.8   34.49   0.45
+S2 2030, N-1 reserve   C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      15.4     -28.9   0.35     1974     77.4   34.49   0.33
+S2 2030, N-1 reserve   SC  storage in the centre                 NaN      NaN     63.0     417.2     354.2   6.62     2066      0.0   34.45    NaN
+S2 2030, N-1 reserve   SS  storage in the south                  NaN      NaN     63.0      59.4      -3.6   0.94     1120     79.2   34.14    NaN
+S3 2035 south-heavy    A0  base case                             NaN        0      0.0       0.0       0.0    NaN     4736     25.2   34.43    NaN
+S3 2035 south-heavy    C1  subsea cable to Sorek                  47      383     31.2      11.9     -19.3   0.38     4698     25.2   34.32   0.45
+S3 2035 south-heavy    C2  subsea cable to Morasha                79      454     37.0     164.2     127.2   4.44     4642      0.0   34.28   0.64
+S3 2035 south-heavy    C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      28.5     -15.8   0.64     4648     24.3   34.32   0.69
+S3 2035 south-heavy    SC  storage in the centre                 NaN      NaN     63.0     150.0      87.0   2.38     4740      0.0   34.33    NaN
+S3 2035 south-heavy    SS  storage in the south                  NaN      NaN     63.0      61.1      -1.9   0.97     3656     25.1   34.01    NaN
+
+Investment problem (storage 70000 $/MW-yr, candidates in the centre):
+  S1 2030                optimal storage only         storage      0 MW  total   4826.2 M$/y  (operation   4826.2, investment    0.0)
+  S1 2030                cable C1 + optimal storage   storage     -0 MW  total   4855.3 M$/y  (operation   4824.1, investment   31.2)
+  S1 2030                cable C2 + optimal storage   storage      0 MW  total   4857.2 M$/y  (operation   4820.2, investment   37.0)
+  S1 2030                cable C3 + optimal storage   storage      0 MW  total   4866.0 M$/y  (operation   4821.8, investment   44.2)
+  S2 2030, N-1 reserve   optimal storage only         storage    420 MW  total   4928.4 M$/y  (operation   4899.0, investment   29.4)
+  S2 2030, N-1 reserve   cable C1 + optimal storage   storage    389 MW  total   4945.4 M$/y  (operation   4887.0, investment   58.4)
+  S2 2030, N-1 reserve   cable C2 + optimal storage   storage    209 MW  total   4935.8 M$/y  (operation   4884.2, investment   51.6)
+  S2 2030, N-1 reserve   cable C3 + optimal storage   storage    412 MW  total   4963.5 M$/y  (operation   4890.4, investment   73.1)
+  S3 2035 south-heavy    optimal storage only         storage    208 MW  total   4884.8 M$/y  (operation   4870.2, investment   14.6)
+  S3 2035 south-heavy    cable C1 + optimal storage   storage    196 MW  total   4904.6 M$/y  (operation   4859.7, investment   44.9)
+  S3 2035 south-heavy    cable C2 + optimal storage   storage     -0 MW  total   4879.6 M$/y  (operation   4842.6, investment   37.0)
+  S3 2035 south-heavy    cable C3 + optimal storage   storage    188 MW  total   4905.4 M$/y  (operation   4847.9, investment   57.4)
+
+Storage sweep in the centre (annual benefit, M$/y):
+  S1 2030                     0 MW:     0.0    300 MW:     3.7    600 MW:     7.2    900 MW:    10.1   1200 MW:    12.1   1800 MW:    16.0
+  S2 2030, N-1 reserve        0 MW:     0.0    300 MW:   312.9    600 MW:   411.2    900 MW:   417.2   1200 MW:   421.9   1800 MW:   430.5
+  S3 2035 south-heavy         0 MW:     0.0    300 MW:   139.2    600 MW:   147.0    900 MW:   150.0   1200 MW:   151.8   1800 MW:   154.1
+
+=================== sens_stor40
+% subsea_vs_storage('stor_cost_mw_yr', 40e3, 'sweep', []);
+
+scenario               alt alternative                            km    capex   cost/y benefit/y     net/y    B/C     curt     shed     CO2   util
+                                                                           M$       M$        M$        M$             GWh      GWh      Mt       
+S1 2030                A0  base case                             NaN        0      0.0       0.0       0.0    NaN     1021      0.0   34.03    NaN
+S1 2030                C1  subsea cable to Sorek                  47      383     31.2       2.1     -29.1   0.07      962      0.0   34.04   0.12
+S1 2030                C2  subsea cable to Morasha                79      454     37.0       6.0     -31.0   0.16      929      0.0   34.00   0.22
+S1 2030                C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2       4.4     -39.8   0.10      942      0.0   34.00   0.22
+S1 2030                SC  storage in the centre                 NaN      NaN     36.0      10.1     -25.9   0.28     1030      0.0   34.01    NaN
+S1 2030                SS  storage in the south                  NaN      NaN     36.0      51.6      15.6   1.43      238      0.0   33.71    NaN
+S2 2030, N-1 reserve   A0  base case                             NaN        0      0.0       0.0       0.0    NaN     2054     79.2   34.52    NaN
+S2 2030, N-1 reserve   C1  subsea cable to Sorek                  47      383     31.2      29.3      -1.9   0.94     2009     77.3   34.45   0.32
+S2 2030, N-1 reserve   C2  subsea cable to Morasha                79      454     37.0     292.9     255.9   7.92     1946     22.8   34.49   0.45
+S2 2030, N-1 reserve   C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      15.4     -28.9   0.35     1974     77.4   34.49   0.33
+S2 2030, N-1 reserve   SC  storage in the centre                 NaN      NaN     36.0     417.2     381.2  11.59     2066      0.0   34.45    NaN
+S2 2030, N-1 reserve   SS  storage in the south                  NaN      NaN     36.0      59.4      23.4   1.65     1120     79.2   34.14    NaN
+S3 2035 south-heavy    A0  base case                             NaN        0      0.0       0.0       0.0    NaN     4736     25.2   34.43    NaN
+S3 2035 south-heavy    C1  subsea cable to Sorek                  47      383     31.2      11.9     -19.3   0.38     4698     25.2   34.32   0.45
+S3 2035 south-heavy    C2  subsea cable to Morasha                79      454     37.0     164.2     127.2   4.44     4642      0.0   34.28   0.64
+S3 2035 south-heavy    C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      28.5     -15.8   0.64     4648     24.3   34.32   0.69
+S3 2035 south-heavy    SC  storage in the centre                 NaN      NaN     36.0     150.0     114.0   4.17     4740      0.0   34.33    NaN
+S3 2035 south-heavy    SS  storage in the south                  NaN      NaN     36.0      61.1      25.1   1.70     3656     25.1   34.01    NaN
+
+Investment problem (storage 40000 $/MW-yr, candidates in the centre):
+  S1 2030                optimal storage only         storage      0 MW  total   4826.2 M$/y  (operation   4826.2, investment    0.0)
+  S1 2030                cable C1 + optimal storage   storage     -0 MW  total   4855.3 M$/y  (operation   4824.1, investment   31.2)
+  S1 2030                cable C2 + optimal storage   storage      0 MW  total   4857.2 M$/y  (operation   4820.2, investment   37.0)
+  S1 2030                cable C3 + optimal storage   storage      0 MW  total   4866.0 M$/y  (operation   4821.8, investment   44.2)
+  S2 2030, N-1 reserve   optimal storage only         storage    476 MW  total   4914.8 M$/y  (operation   4895.7, investment   19.0)
+  S2 2030, N-1 reserve   cable C1 + optimal storage   storage    401 MW  total   4933.6 M$/y  (operation   4886.3, investment   47.2)
+  S2 2030, N-1 reserve   cable C2 + optimal storage   storage    270 MW  total   4928.3 M$/y  (operation   4880.5, investment   47.8)
+  S2 2030, N-1 reserve   cable C3 + optimal storage   storage    485 MW  total   4950.7 M$/y  (operation   4887.1, investment   63.6)
+  S3 2035 south-heavy    optimal storage only         storage    294 MW  total   4877.2 M$/y  (operation   4865.5, investment   11.7)
+  S3 2035 south-heavy    cable C1 + optimal storage   storage    294 MW  total   4897.7 M$/y  (operation   4854.8, investment   42.9)
+  S3 2035 south-heavy    cable C2 + optimal storage   storage     40 MW  total   4878.9 M$/y  (operation   4840.2, investment   38.6)
+  S3 2035 south-heavy    cable C3 + optimal storage   storage    201 MW  total   4899.6 M$/y  (operation   4847.4, investment   52.3)
+
+Storage sweep in the centre (annual benefit, M$/y):
+
+=================== sens_stor120
+% subsea_vs_storage('stor_cost_mw_yr', 120e3, 'sweep', []);
+
+scenario               alt alternative                            km    capex   cost/y benefit/y     net/y    B/C     curt     shed     CO2   util
+                                                                           M$       M$        M$        M$             GWh      GWh      Mt       
+S1 2030                A0  base case                             NaN        0      0.0       0.0       0.0    NaN     1021      0.0   34.03    NaN
+S1 2030                C1  subsea cable to Sorek                  47      383     31.2       2.1     -29.1   0.07      962      0.0   34.04   0.12
+S1 2030                C2  subsea cable to Morasha                79      454     37.0       6.0     -31.0   0.16      929      0.0   34.00   0.22
+S1 2030                C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2       4.4     -39.8   0.10      942      0.0   34.00   0.22
+S1 2030                SC  storage in the centre                 NaN      NaN    108.0      10.1     -97.9   0.09     1030      0.0   34.01    NaN
+S1 2030                SS  storage in the south                  NaN      NaN    108.0      51.6     -56.4   0.48      238      0.0   33.71    NaN
+S2 2030, N-1 reserve   A0  base case                             NaN        0      0.0       0.0       0.0    NaN     2054     79.2   34.52    NaN
+S2 2030, N-1 reserve   C1  subsea cable to Sorek                  47      383     31.2      29.3      -1.9   0.94     2009     77.3   34.45   0.32
+S2 2030, N-1 reserve   C2  subsea cable to Morasha                79      454     37.0     292.9     255.9   7.92     1946     22.8   34.49   0.45
+S2 2030, N-1 reserve   C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      15.4     -28.9   0.35     1974     77.4   34.49   0.33
+S2 2030, N-1 reserve   SC  storage in the centre                 NaN      NaN    108.0     417.2     309.2   3.86     2066      0.0   34.45    NaN
+S2 2030, N-1 reserve   SS  storage in the south                  NaN      NaN    108.0      59.4     -48.6   0.55     1120     79.2   34.14    NaN
+S3 2035 south-heavy    A0  base case                             NaN        0      0.0       0.0       0.0    NaN     4736     25.2   34.43    NaN
+S3 2035 south-heavy    C1  subsea cable to Sorek                  47      383     31.2      11.9     -19.3   0.38     4698     25.2   34.32   0.45
+S3 2035 south-heavy    C2  subsea cable to Morasha                79      454     37.0     164.2     127.2   4.44     4642      0.0   34.28   0.64
+S3 2035 south-heavy    C3  subsea cable to Caesarea (Orot Rabin)    120      543     44.2      28.5     -15.8   0.64     4648     24.3   34.32   0.69
+S3 2035 south-heavy    SC  storage in the centre                 NaN      NaN    108.0     150.0      42.0   1.39     4740      0.0   34.33    NaN
+S3 2035 south-heavy    SS  storage in the south                  NaN      NaN    108.0      61.1     -46.9   0.57     3656     25.1   34.01    NaN
+
+Investment problem (storage 120000 $/MW-yr, candidates in the centre):
+  S1 2030                optimal storage only         storage      0 MW  total   4826.2 M$/y  (operation   4826.2, investment    0.0)
+  S1 2030                cable C1 + optimal storage   storage      0 MW  total   4855.3 M$/y  (operation   4824.1, investment   31.2)
+  S1 2030                cable C2 + optimal storage   storage      0 MW  total   4857.2 M$/y  (operation   4820.2, investment   37.0)
+  S1 2030                cable C3 + optimal storage   storage      0 MW  total   4866.0 M$/y  (operation   4821.8, investment   44.2)
+  S2 2030, N-1 reserve   optimal storage only         storage    417 MW  total   4949.2 M$/y  (operation   4899.2, investment   50.0)
+  S2 2030, N-1 reserve   cable C1 + optimal storage   storage    389 MW  total   4964.9 M$/y  (operation   4887.0, investment   77.9)
+  S2 2030, N-1 reserve   cable C2 + optimal storage   storage    176 MW  total   4945.0 M$/y  (operation   4886.9, investment   58.1)
+  S2 2030, N-1 reserve   cable C3 + optimal storage   storage    399 MW  total   4983.5 M$/y  (operation   4891.4, investment   92.1)
+  S3 2035 south-heavy    optimal storage only         storage    174 MW  total   4894.2 M$/y  (operation   4873.3, investment   20.9)
+  S3 2035 south-heavy    cable C1 + optimal storage   storage    174 MW  total   4913.8 M$/y  (operation   4861.7, investment   52.1)
+  S3 2035 south-heavy    cable C2 + optimal storage   storage      0 MW  total   4879.6 M$/y  (operation   4842.6, investment   37.0)
+  S3 2035 south-heavy    cable C3 + optimal storage   storage    165 MW  total   4914.3 M$/y  (operation   4850.3, investment   64.0)
+
+Storage sweep in the centre (annual benefit, M$/y):
+
+=================== sens_cab2
+% subsea_vs_storage('cable_capex_factor', 2, 'sweep', []);
+
+scenario               alt alternative                            km    capex   cost/y benefit/y     net/y    B/C     curt     shed     CO2   util
+                                                                           M$       M$        M$        M$             GWh      GWh      Mt       
+S1 2030                A0  base case                             NaN        0      0.0       0.0       0.0    NaN     1021      0.0   34.03    NaN
+S1 2030                C1  subsea cable to Sorek                  47      766     62.4       2.1     -60.3   0.03      962      0.0   34.04   0.12
+S1 2030                C2  subsea cable to Morasha                79      908     74.0       6.0     -68.0   0.08      929      0.0   34.00   0.22
+S1 2030                C3  subsea cable to Caesarea (Orot Rabin)    120     1086     88.5       4.4     -84.0   0.05      942      0.0   34.00   0.22
+S1 2030                SC  storage in the centre                 NaN      NaN     63.0      10.1     -52.9   0.16     1030      0.0   34.01    NaN
+S1 2030                SS  storage in the south                  NaN      NaN     63.0      51.6     -11.4   0.82      238      0.0   33.71    NaN
+S2 2030, N-1 reserve   A0  base case                             NaN        0      0.0       0.0       0.0    NaN     2054     79.2   34.52    NaN
+S2 2030, N-1 reserve   C1  subsea cable to Sorek                  47      766     62.4      29.3     -33.1   0.47     2009     77.3   34.45   0.32
+S2 2030, N-1 reserve   C2  subsea cable to Morasha                79      908     74.0     292.9     218.9   3.96     1946     22.8   34.49   0.45
+S2 2030, N-1 reserve   C3  subsea cable to Caesarea (Orot Rabin)    120     1086     88.5      15.4     -73.1   0.17     1974     77.4   34.49   0.33
+S2 2030, N-1 reserve   SC  storage in the centre                 NaN      NaN     63.0     417.2     354.2   6.62     2066      0.0   34.45    NaN
+S2 2030, N-1 reserve   SS  storage in the south                  NaN      NaN     63.0      59.4      -3.6   0.94     1120     79.2   34.14    NaN
+S3 2035 south-heavy    A0  base case                             NaN        0      0.0       0.0       0.0    NaN     4736     25.2   34.43    NaN
+S3 2035 south-heavy    C1  subsea cable to Sorek                  47      766     62.4      11.9     -50.5   0.19     4698     25.2   34.32   0.45
+S3 2035 south-heavy    C2  subsea cable to Morasha                79      908     74.0     164.2      90.2   2.22     4642      0.0   34.28   0.64
+S3 2035 south-heavy    C3  subsea cable to Caesarea (Orot Rabin)    120     1086     88.5      28.5     -60.0   0.32     4648     24.3   34.32   0.69
+S3 2035 south-heavy    SC  storage in the centre                 NaN      NaN     63.0     150.0      87.0   2.38     4740      0.0   34.33    NaN
+S3 2035 south-heavy    SS  storage in the south                  NaN      NaN     63.0      61.1      -1.9   0.97     3656     25.1   34.01    NaN
+
+Investment problem (storage 70000 $/MW-yr, candidates in the centre):
+  S1 2030                optimal storage only         storage      0 MW  total   4826.2 M$/y  (operation   4826.2, investment    0.0)
+  S1 2030                cable C1 + optimal storage   storage     -0 MW  total   4886.5 M$/y  (operation   4824.1, investment   62.4)
+  S1 2030                cable C2 + optimal storage   storage      0 MW  total   4894.2 M$/y  (operation   4820.2, investment   74.0)
+  S1 2030                cable C3 + optimal storage   storage      0 MW  total   4910.2 M$/y  (operation   4821.8, investment   88.5)
+  S2 2030, N-1 reserve   optimal storage only         storage    420 MW  total   4928.4 M$/y  (operation   4899.0, investment   29.4)
+  S2 2030, N-1 reserve   cable C1 + optimal storage   storage    389 MW  total   4976.6 M$/y  (operation   4887.0, investment   89.6)
+  S2 2030, N-1 reserve   cable C2 + optimal storage   storage    209 MW  total   4972.8 M$/y  (operation   4884.2, investment   88.6)
+  S2 2030, N-1 reserve   cable C3 + optimal storage   storage    412 MW  total   5007.7 M$/y  (operation   4890.4, investment  117.3)
+  S3 2035 south-heavy    optimal storage only         storage    208 MW  total   4884.8 M$/y  (operation   4870.2, investment   14.6)
+  S3 2035 south-heavy    cable C1 + optimal storage   storage    196 MW  total   4935.8 M$/y  (operation   4859.7, investment   76.1)
+  S3 2035 south-heavy    cable C2 + optimal storage   storage     -0 MW  total   4916.6 M$/y  (operation   4842.6, investment   74.0)
+  S3 2035 south-heavy    cable C3 + optimal storage   storage    188 MW  total   4949.6 M$/y  (operation   4847.9, investment  101.7)
+
+Storage sweep in the centre (annual benefit, M$/y):

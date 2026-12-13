@@ -399,3 +399,94 @@ SP  - 85
 EP  - 101
 DO  - 10.3138/carto.49.2.2313
 ER  - 
+TY  - RPRT
+AU  - Noga – Israel Independent System Operator Ltd.
+TI  - Integrative development plan for the generation and transmission system to 2030 (in Hebrew: תוכנית פיתוח אינטגרטיבית למערכת הייצור והמסירה עד שנת 2030)
+PY  - 2022
+DA  - 2022/08
+PB  - Noga – Israel Independent System Operator Ltd.
+CY  - Haifa, Israel
+LA  - Hebrew
+UR  - https://shituf.inql.co.il/wp-content/uploads/2022/08/%D7%AA%D7%9B%D7%A0%D7%99%D7%AA-%D7%9E%D7%9C%D7%90%D7%94-%D7%A4%D7%99%D7%AA%D7%95%D7%97-%D7%90%D7%99%D7%A0%D7%98%D7%92%D7%A8%D7%98%D7%99%D7%91%D7%99%D7%AA-%D7%A2%D7%93-2030-2022-08.pdf
+Y2  - 2026/12/13
+ER  - 
+TY  - RPRT
+AU  - Noga – Israel Independent System Operator Ltd.
+TI  - Request for information (RFI) regarding the transmission of submarine electrical energy
+PY  - 2023
+DA  - 2023/04/04
+PB  - Noga – Israel Independent System Operator Ltd., Purchasing Department
+CY  - Haifa, Israel
+UR  - https://www.noga-iso.co.il/media/fmma0bem/rfi-transmission-of-submarine-electrical-energy-2023-04-04.pdf
+Y2  - 2026/12/13
+ER  - 
+TY  - NEWS
+AU  - Calcalist
+TI  - The National Council approved: A 150 km subsea power cable will be built along the coast (in Hebrew: המועצה הארצית אישרה: כבל חשמל תת-ימי באורך 150 ק"מ יוקם בקו החוף)
+T2  - Calcalist
+PY  - 2023
+DA  - 2023/07/04
+LA  - Hebrew
+UR  - https://www.calcalist.co.il/local_news/article/sykn8hbyh
+Y2  - 2026/12/13
+ER  - 
+TY  - NEWS
+AU  - Bagno, Yitzhak
+TI  - First publication: Green light for the Ashkelon–Haifa subsea power cable (in Hebrew: פרסום ראשון: אור ירוק לכבל החשמל התת־ימי בין אשקלון לחיפה)
+T2  - Maariv
+PY  - 2024
+DA  - 2024/03/11
+LA  - Hebrew
+UR  - https://www.maariv.co.il/news/israel/article-1082711
+Y2  - 2026/12/13
+ER  - 
+TY  - RPRT
+AU  - Med-TSO – Mediterranean Transmission System Operators
+TI  - Project #12 – Greece – Cyprus – Israel (project sheet, Mediterranean Masterplan of Interconnections)
+PY  - 2022
+PB  - Med-TSO
+UR  - https://med-tso.org/wp-content/uploads/2022/02/GR-CY-IL_project_sheet.pdf
+Y2  - 2026/12/13
+ER  - 
+TY  - JOUR
+AU  - Dvorkin, Yury
+AU  - Fernández-Blanco, Ricardo
+AU  - Wang, Yishen
+AU  - Xu, Bolun
+AU  - Kirschen, Daniel S.
+AU  - Pandžić, Hrvoje
+AU  - Watson, Jean-Paul
+AU  - Silva-Monroy, Cesar A.
+TI  - Co-planning of investments in transmission and merchant energy storage
+JO  - IEEE Transactions on Power Systems
+PY  - 2018
+VL  - 33
+IS  - 1
+SP  - 245
+EP  - 256
+DO  - 10.1109/TPWRS.2017.2705187
+ER  - 
+TY  - JOUR
+AU  - Pandžić, Hrvoje
+AU  - Wang, Yishen
+AU  - Qiu, Ting
+AU  - Dvorkin, Yury
+AU  - Kirschen, Daniel S.
+TI  - Near-optimal method for siting and sizing of distributed storage in a transmission network
+JO  - IEEE Transactions on Power Systems
+PY  - 2015
+VL  - 30
+IS  - 5
+SP  - 2288
+EP  - 2300
+DO  - 10.1109/TPWRS.2014.2364257
+ER  - 
+TY  - BOOK
+AU  - Bertsimas, Dimitris
+AU  - Tsitsiklis, John N.
+TI  - Introduction to linear optimization
+PY  - 1997
+PB  - Athena Scientific
+CY  - Belmont, MA
+SN  - 1886529191
+ER  - 
