@@ -34,9 +34,12 @@ function mdl = build_ee_grid_model(varargin)
 %                 makes the equation system larger: change GP.trip_s of a line
 %                 and rebuild, or build with 'all' to trip lines freely.
 %   'formulation' 'freqtime' (default, phasor-speed) or 'time' (instantaneous)
+%   'nbus'        N - build only the first N buses reached from the swing bus
+%                 (breadth-first, so the part is connected) and the branches
+%                 between them; for size/memory tests (run_ee_grid 'ladder')
 t_build = tic;
 o = struct('name', 'IsraelGridSimscape', 'breakers', 'trip', 'save', true, 'open', true, ...
-           'formulation', 'freqtime', ...
+           'formulation', 'freqtime', 'nbus', inf, ...
            'measure', {{'HAD400','TLV','JERUSALEM','HAIFA','BEERSHEVA','ASHALIM','EILAT'}});
 args = varargin;
 if ~isempty(args) && isstruct(args{1})            % build_ee_grid_model(net, R, d, hour, ...)
@@ -50,6 +53,21 @@ end
 evalin('base', 'IsraelGrid_params;');
 GP = evalin('base', 'GP');
 nb = numel(GP.bus); nl = numel(GP.branch);
+keep = true(nb, 1);                          % 'nbus': connected subset around the swing bus
+if isfinite(o.nbus) && o.nbus < nb
+    s0 = find(strcmp(GP.bus, GP.slack), 1); if isempty(s0), s0 = 1; end
+    order = s0; q = s0;
+    while ~isempty(q) && numel(order) < o.nbus
+        b = q(1); q(1) = [];
+        on = find(GP.in_service(:) & (GP.from(:) == b | GP.to(:) == b));
+        nbr = setdiff([GP.from(on); GP.to(on)], order, 'stable');
+        nbr = nbr(:);
+        order = [order; nbr]; q = [q; nbr]; %#ok<AGROW>
+    end
+    order = order(1:min(end, o.nbus));
+    keep = false(nb, 1); keep(order) = true;
+    fprintf('Partial model: %d of %d buses (%s)\n', nnz(keep), nb, strjoin(GP.bus(keep)', ', '));
+end
 report = {};
 n_brk = 0;
 
@@ -124,6 +142,7 @@ solver_linked = false;                       % joined to the first grid ground b
 
 % ----------------------------------------------------------------- buses
 for i = 1:nb
+    if ~keep(i), continue; end
     p = pos(i); is = num2str(i); nm = GP.bus{i};
     if GP.Pload_MW(i) > 0 || GP.shunt_MVAr(i) > 0 || GP.has_src(i)
         h = add(L.load, ['Load_' nm], p + [30 30], 40, 40);
@@ -173,8 +192,8 @@ end
 
 % -------------------------------------------------------------- branches
 for k = 1:nl
-    if ~GP.in_service(k), continue; end
     f = GP.from(k); t = GP.to(k); ks = num2str(k);
+    if ~GP.in_service(k) || ~keep(f) || ~keep(t), continue; end
     p = (pos(f) + pos(t))/2; bn = regexprep(GP.branch{k}, '[^A-Za-z0-9_\-]', '_');
     if GP.is_trafo(k)
         h = add(L.trafo, bn, p, 50, 50);

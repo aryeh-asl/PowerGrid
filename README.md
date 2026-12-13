@@ -150,6 +150,9 @@ out = run_ee_grid;                   % מריץ ומודד זמנים (tic/toc) 
 `run_ee_grid` מדפיס זמן לכל שלב: בנייה, הידור (update diagram – יצירת המשוואות של Simscape), אתחול
 (מצב יציב) והרצה. אפשרויות: `run_ee_grid('stop',0.2,'timeout',600)`,
 `run_ee_grid('rebuild',true,'breakers','none','formulation','time')`.
+הלוג נכתב ל-`results/ee_timing.txt` **לפני** כל שלב (כולל שימוש בזיכרון ב-Windows), כך שאם MATLAB קורס
+השורה האחרונה מראה איפה. מבחן גודל: `run_ee_grid('ladder',[5 10 20 40])` – בונה ומריץ רשתות חלקיות
+של 5/10/20/40 צמתים סביב חדרה ומודד זמן וזיכרון לכל אחת.
 - קווים: `Transmission Line (Three-Phase)` (פרמטרים של רצף חיובי/אפס), מפסק `Circuit Breaker (Three-Phase)` רק בקווים
   שיש להם `trip_s` < 1e5 (ברירת המחדל `'breakers','trip'`; גם `'400'`, `'all'`, `'none'`) – כדי לנתק קו, קבעו לו
   `trip_s` ובנו מחדש; שנאים: `Two-Winding Transformer (Three-Phase)`; עומסים וקבלים: `Wye-Connected Load`;

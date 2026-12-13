@@ -5,6 +5,7 @@ function out = run_ee_grid(varargin)
 %   out = run_ee_grid('rebuild', true)        % rebuild first (build options below)
 %   out = run_ee_grid('stop', 0.2, 'timeout', 600)
 %   out = run_ee_grid('rebuild', true, 'breakers', 'none', 'formulation', 'time')
+%   run_ee_grid('ladder', [5 10 20 40])       % size test: 5, 10, 20, 40 buses
 %
 %   Stages, each timed with tic/toc:
 %     1. build       build_ee_grid_model (only if the model is missing or 'rebuild')
@@ -12,94 +13,127 @@ function out = run_ee_grid(varargin)
 %                    its equations
 %     3. simulate    sim(); Simulink's own split into initialization (steady state)
 %                    and execution is printed from SimulationMetadata.TimingInfo
-%   The times are printed and written to results/ee_timing.txt.
 %
+%   LOG: every stage is written to results/ee_timing.txt BEFORE it starts and
+%   again when it ends (with MATLAB's memory use on Windows), so if MATLAB
+%   crashes the last line of the file shows the stage it crashed in.
+%
+%   'ladder' builds and runs partial models of growing size (the first N buses
+%   around the swing bus, see build_ee_grid_model 'nbus'), stop time 0.05 s,
+%   to see how compile/initialization time and memory grow with the network.
 %   'timeout' (s) stops the simulation if it runs longer (default: none).
 %   'stop' overrides GP.stop_s for this run.
 %   Any other name/value pair is passed to build_ee_grid_model.
-o = struct('name', 'IsraelGridSimscape', 'rebuild', false, 'stop', [], 'timeout', []);
+o = struct('name', 'IsraelGridSimscape', 'rebuild', false, 'stop', [], 'timeout', [], 'ladder', []);
 bopts = {};
 for k = 1:2:numel(varargin)
     if isfield(o, varargin{k}), o.(varargin{k}) = varargin{k+1};
     else, bopts(end+1:end+2) = varargin(k:k+1); end %#ok<AGROW>
 end
-mdl = o.name;
-t_all = tic;
-T = struct('build', 0, 'compile', NaN, 'init', NaN, 'exec', NaN, 'sim', NaN);
 
-% 1. build ------------------------------------------------------------------
-if o.rebuild || ~isempty(bopts) || ~exist([mdl '.slx'], 'file')
+if ~isempty(o.ladder)
+    logline('==== ladder %s ====', mat2str(o.ladder));
+    out = cell(numel(o.ladder), 1);
+    for n = o.ladder(:)'
+        stop = o.stop; if isempty(stop), stop = 0.05; end
+        out{n == o.ladder} = run_one(sprintf('%s_%d', o.name, n), true, stop, o.timeout, ...
+            [bopts {'nbus', n, 'open', false, 'save', false}]);
+        bdclose(sprintf('%s_%d', o.name, n));
+    end
+    logline('==== ladder done ====');
+    return
+end
+out = run_one(o.name, o.rebuild || ~isempty(bopts), o.stop, o.timeout, bopts);
+end
+
+% ---------------------------------------------------------------------------
+function out = run_one(mdl, rebuild, stop, timeout, bopts)
+t_all = tic; out = [];
+logline('---- %s  (MATLAB %s) ----', mdl, version);
+
+% 1. build
+if rebuild || ~exist([mdl '.slx'], 'file')
+    logline('build: started  %s', mem());
     t = tic;
-    build_ee_grid_model('name', mdl, bopts{:});
-    T.build = toc(t);
-    fprintf('[timing] build      %8.1f s\n', T.build);
+    try
+        build_ee_grid_model('name', mdl, bopts{:});
+    catch err
+        logline('build: FAILED after %.1f s: %s', toc(t), err.message); return
+    end
+    logline('build: done     %8.1f s  %s', toc(t), mem());
 end
 load_system(mdl);
 evalin('base', 'IsraelGrid_params;');
-if ~isempty(o.stop), set_param(mdl, 'StopTime', num2str(o.stop)); end
+if ~isempty(stop), set_param(mdl, 'StopTime', num2str(stop)); end
 nblk = numel(find_system(mdl, 'SearchDepth', 1, 'Type', 'Block'));
-fprintf('[timing] model %s: %d blocks, StopTime %s s\n', mdl, nblk, get_param(mdl, 'StopTime'));
+logline('model: %d blocks, StopTime %s s', nblk, get_param(mdl, 'StopTime'));
 
-% 2. compile (update diagram) ----------------------------------------------
-fprintf('[timing] compiling (update diagram) ...\n');
+% 2. compile (update diagram)
+logline('compile: started  %s', mem());
 t = tic;
 try
     set_param(mdl, 'SimulationCommand', 'update');
-    T.compile = toc(t);
-    fprintf('[timing] compile    %8.1f s\n', T.compile);
 catch err
-    T.compile = toc(t);
-    fprintf(2, '[timing] compile failed after %.1f s: %s\n', T.compile, err.message);
-    write_timing(mdl, T, toc(t_all), err.message); out = []; return
+    logline('compile: FAILED after %.1f s: %s', toc(t), err.message); return
 end
+logline('compile: done     %8.1f s  %s', toc(t), mem());
 
-% 3. simulate ---------------------------------------------------------------
-fprintf('[timing] simulating ...\n');
+% 3. simulate
 args = {'ReturnWorkspaceOutputs', 'on'};
-if ~isempty(o.timeout), args = [args {'TimeOut', o.timeout}]; end
-t = tic;
-msg = '';
+if ~isempty(timeout), args = [args {'TimeOut', timeout}]; end
+logline('simulate: started  %s', mem());
+t = tic; msg = '';
 try
     out = sim(mdl, args{:});
 catch err
-    out = []; msg = err.message;
+    msg = err.message;
 end
-T.sim = toc(t);
+ts = toc(t); ti = [NaN NaN];
 if ~isempty(out)
     try
-        ti = out.SimulationMetadata.TimingInfo;
-        T.init = ti.InitializationElapsedWallTime;
-        T.exec = ti.ExecutionElapsedWallTime;
+        T = out.SimulationMetadata.TimingInfo;
+        ti = [T.InitializationElapsedWallTime T.ExecutionElapsedWallTime];
     catch
     end
     if isempty(msg), msg = out.ErrorMessage; end
 end
-fprintf('[timing] simulate   %8.1f s   (initialization %.1f s, execution %.1f s)\n', ...
-    T.sim, T.init, T.exec);
-fprintf('[timing] total      %8.1f s\n', toc(t_all));
-if ~isempty(msg), fprintf(2, '[timing] simulation message: %s\n', msg); end
-write_timing(mdl, T, toc(t_all), msg);
+logline('simulate: done    %8.1f s  (initialization %.1f s, execution %.1f s)  %s', ...
+    ts, ti(1), ti(2), mem());
+if ~isempty(msg), logline('simulate: message: %s', msg); end
+logline('total %.1f s', toc(t_all));
 
-% summary of the measured voltages ------------------------------------------
+% measured voltages
 if ~isempty(out)
-    v = out.who;
-    v = v(strncmp(v, 'V_', 2));
+    v = out.who; v = v(strncmp(v, 'V_', 2));
     for k = 1:numel(v)
-        s = out.get(v{k});
-        y = s.signals.values;
+        s = out.get(v{k}); y = s.signals.values;
         fprintf('  %-14s V = %.3f pu at t = 0+,  %.3f pu at the end\n', v{k}(3:end), ...
             max(abs(y(1,:))), max(abs(y(end,:))));
     end
 end
 end
 
-function write_timing(mdl, T, total, msg)
-out = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'results');
-if ~exist(out, 'dir'), mkdir(out); end
-fid = fopen(fullfile(out, 'ee_timing.txt'), 'a');
-fprintf(fid, '%s  %s  MATLAB %s\n', datestr(now), mdl, version);
-fprintf(fid, '  build %.1f s | compile %.1f s | sim %.1f s (init %.1f, exec %.1f) | total %.1f s\n', ...
-    T.build, T.compile, T.sim, T.init, T.exec, total);
-if ~isempty(msg), fprintf(fid, '  message: %s\n', msg); end
-fclose(fid);
+% ---------------------------------------------------------------------------
+function logline(fmt, varargin)
+% print and append to results/ee_timing.txt at once (survives a crash)
+s = sprintf(fmt, varargin{:});
+fprintf('[timing] %s\n', s);
+d = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'results');
+if ~exist(d, 'dir'), mkdir(d); end
+fid = fopen(fullfile(d, 'ee_timing.txt'), 'a');
+if fid > 0
+    fprintf(fid, '%s  %s\n', datestr(now, 'HH:MM:SS'), s);
+    fclose(fid);
+end
+end
+
+function s = mem()
+% MATLAB memory use and free physical memory (Windows only)
+s = '';
+try
+    [u, sys] = memory;
+    s = sprintf('[MATLAB %.2f GB, free RAM %.2f GB]', u.MemUsedMATLAB/2^30, ...
+        sys.PhysicalMemory.Available/2^30);
+catch
+end
 end
