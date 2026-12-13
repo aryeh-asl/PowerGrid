@@ -9,7 +9,9 @@ function varargout = grid_settings(cmd, varargin)
 %
 %   Saved per substation (by name): include, Pload_MW, Qload_MVAr, shunt_MVAr,
 %   Pgen_MW, Pres_MW, Pstor_MW, Vset_pu, has_src;  per branch: in_service, trip_s;
-%   and the simulation options of the GUI (stop time, units, model name, ...).
+%   new elements added in the GUI (S.added: consumer / source / storage buses with
+%   their connecting line, see gp_add_element), and the simulation options of the
+%   GUI (stop time, units, model name, ...).
 %   models/IsraelGrid_params.m calls 'apply' before the load flow, so the
 %   Simscape model uses the same values on every run.  Without the file
 %   nothing changes.
@@ -38,14 +40,14 @@ end
 
 % ---------------------------------------------------------------------------
 function S = load_s(f)
-S = struct('bus', [], 'branch', [], 'sim', []);
+S = struct('bus', [], 'branch', [], 'sim', [], 'added', []);
 if ~exist(f, 'file'), return; end
 try
     J = jsondecode(fileread(f));
 catch err
     warning('grid_settings: %s unreadable (%s) - ignored.', f, err.message); return
 end
-for k = {'bus', 'branch', 'sim', 'saved'}
+for k = {'bus', 'branch', 'sim', 'saved', 'added'}
     if isfield(J, k{1}), S.(k{1}) = J.(k{1}); end
 end
 for k = {'bus', 'branch'}                    % names always a cell column
@@ -57,6 +59,17 @@ end
 end
 
 function GP = apply_s(GP, S)
+if isfield(S, 'added') && (isstruct(S.added) || iscell(S.added))   % new buses + lines, in the order added
+    A = S.added;
+    if iscell(A), A = [A{:}]; end
+    for k = 1:numel(A)
+        try
+            GP = gp_add_element(GP, A(k));
+        catch err
+            warning('grid_settings: element not added - %s', err.message);
+        end
+    end
+end
 if isstruct(S.bus) && isfield(S.bus, 'name')
     [tf, i] = ismember(S.bus.name, GP.bus);
     for fld = {'Pload_MW', 'Qload_MVAr', 'shunt_MVAr', 'Pgen_MW', 'Pres_MW', 'Pstor_MW', 'Vset_pu'}

@@ -93,9 +93,9 @@ end
 function img = draw_network(img, pos)
 % thick lines / dots straight into the RGB image (canvas pixel coordinates)
 GP = evalin('base', 'GP');
-net = israel_grid('2025');
-names = {net.bus.name};
-xy = ee_map_xy([net.bus.lat], [net.bus.lon]) - pos([1 2]);   % image px (x, y)
+[la, lo] = gp_coords(GP);                     % incl. buses added in grid_gui
+names = GP.bus(:)';
+xy = ee_map_xy(la, lo) - pos([1 2]);         % image px (x, y)
 bi = @(n) find(strcmp(names, n), 1);
 red = [200 20 20]; blue = [20 70 200]; dark = [40 40 40];
 for pass = 1:2                                % 161 kV first, 400 kV on top

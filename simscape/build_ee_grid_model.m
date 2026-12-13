@@ -128,12 +128,7 @@ if o.map                                     % map first: blocks are drawn on to
     end
 end
 
-lat = zeros(nb,1); lon = zeros(nb,1);
-netb = israel_grid_coords();
-for i = 1:nb
-    j = find(strcmp(netb.name, GP.bus{i}), 1);
-    if isempty(j), lat(i) = 31.5; lon(i) = 34.9; else, lat(i) = netb.lat(j); lon(i) = netb.lon(j); end
-end
+[lat, lon] = gp_coords(GP);                  % incl. buses added in grid_gui
 pos = @(i) round(ee_map_xy(lat(i), lon(i)));   % Web Mercator, matches the map image
 anchor = cell(nb,1);                         % {block handle, port label} of each bus node
     function [h] = add(lib, nm, p, w, hgt)
@@ -339,9 +334,4 @@ function n = gcount()
 persistent c
 if isempty(c), c = 0; end
 c = c + 1; n = c;
-end
-
-function b = israel_grid_coords()
-net = israel_grid('2025');
-b.name = {net.bus.name}; b.lat = [net.bus.lat]; b.lon = [net.bus.lon];
 end

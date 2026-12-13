@@ -33,6 +33,9 @@ The user writes in Hebrew; reply in Hebrew. README.md (Hebrew) documents everyth
     branch in_service/trip_s, sim options). They are saved by name to `models/grid_settings.json`
     (`grid_settings('load'|'save'|'apply'|'reset')`); `IsraelGrid_params.m` calls `grid_settings('apply', GP)`
     before `gp_powerflow`, so the Simscape model's InitFcn picks them up. Do not hard-code edits in the params file.
+  - New buses (consumer / conventional or renewable source / storage) are added in grid_gui's 'Add element' tab and
+    saved in `S.added`; `gp_add_element(GP, e)` appends the bus (GP.lat/GP.lon) and a line to the chosen bus
+    (median per-km R/L/C of that kV). `gp_coords(GP)` gives coordinates for all buses (builder, maps use it).
   - `ee_probe`: dumps block parameter/port names of the installed release to `results/ee_probe.txt`.
 - `tests/run_tests.m` – 14 tests (also run in GNU Octave).
 

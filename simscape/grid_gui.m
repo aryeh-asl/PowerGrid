@@ -23,6 +23,12 @@ function app = grid_gui()
 %           applies that file, so the Simscape model uses the same values on
 %           its next run, and the GUI opens with them next time.
 %           'Defaults' deletes the file and returns to IsraelGrid_params.m.
+%   Adding:  the 'Add element' tab adds a new consumer, source (conventional or
+%           renewable) or storage: click its place on the map (the nearest
+%           station becomes its connection, the line length follows from the
+%           distance), set name and power, press Add.  It becomes a new bus with
+%           a line to that station, saved with the settings (gp_add_element),
+%           and is built into the Simscape model like every other bus.
 %           Load / generation values only need 'Run'; changing the selection,
 %           a source flag, a line in service or a breaker needs 'Build model'
 %           (the status line says so).
@@ -34,18 +40,26 @@ here = fileparts(fileparts(mfilename('fullpath')));
 if ~exist('gp_subset', 'file'), run(fullfile(here, 'setup_powergrid.m')); end
 evalin('base', 'IsraelGrid_params;');          % applies models/grid_settings.json
 GP0 = evalin('base', 'GP');
-nb = numel(GP0.bus); Sb = 100;
+Sb = 100;
 ST = grid_settings('load');
 net = israel_grid('2025');
-[~, j] = ismember(GP0.bus, {net.bus.name});
-lat = nan(nb, 1); lon = nan(nb, 1); reg = repmat({''}, nb, 1);
-lat(j > 0) = [net.bus(j(j > 0)).lat]; lon(j > 0) = [net.bus(j(j > 0)).lon];
-reg(j > 0) = {net.bus(j(j > 0)).region};
-sel = true(nb, 1);
-if isstruct(ST.bus) && isfield(ST.bus, 'include')
-    [tf, ii] = ismember(GP0.bus, ST.bus.name);
-    inc = logical(ST.bus.include(:)); sel(tf) = inc(ii(tf));
+nb = 0; nl = 0; lat = []; lon = []; reg = {}; sel = []; hl = []; hs = []; ht = []; hpick = []; dcon = [];
+AF = {'name', 'type', 'to', 'len_km', 'lat', 'lon', 'P_MW', 'Q_MVAr', 'Vset_pu'};
+ADD = repmat(cell2struct(cell(numel(AF), 1), AF, 1), 0, 1);   % elements added here
+if isfield(ST, 'added') && (isstruct(ST.added) || iscell(ST.added))
+    A = ST.added; if iscell(A), A = [A{:}]; end
+    for qa = 1:numel(A)
+        e0 = cell2struct(cell(numel(AF), 1), AF, 1);
+        for fa = AF, if isfield(A(qa), fa{1}), e0.(fa{1}) = A(qa).(fa{1}); end, end
+        e0.name = char(e0.name); e0.type = char(e0.type); e0.to = char(e0.to);
+        if any(strcmp(GP0.bus, e0.name)), ADD(end+1, 1) = e0; end %#ok<AGROW>
+    end
 end
+TY = {'load', 'gen', 'renew', 'storage'};
+TYL = {'Consumer (load)', 'Source - conventional', 'Source - renewable (solar / wind)', 'Storage (battery)'};
+inc0 = {};
+if isstruct(ST.bus) && isfield(ST.bus, 'include'), inc0 = ST.bus.name(~logical(ST.bus.include(:))); end
+setupGP(setdiff(GP0.bus, inc0));
 units = 'pu';
 LF = []; info = [];
 builtSig = '';                                % structure of the last built model
@@ -74,23 +88,48 @@ tbl = uitable(gl, 'CellEditCallback', @cellEdit, 'RowName', {});
 pt = uitab(tg, 'Title', 'Lines and transformers');
 gt = uigridlayout(pt, [1 1]);
 tbr = uitable(gt, 'CellEditCallback', @branchEdit, 'RowName', {});
+ta = uitab(tg, 'Title', 'Add element (consumer / source / storage)');
+gaa = uigridlayout(ta, [3 1]); gaa.RowHeight = {170, 30, '1x'};
+gf = uigridlayout(gaa, [5 4]); gf.ColumnWidth = {110, '1x', 150, '1x'}; gf.Padding = [0 0 0 0];
+uilabel(gf, 'Text', 'Type');
+dtyp = uidropdown(gf, 'Items', TYL, 'ItemsData', TY, 'Value', 'storage', ...
+    'ValueChangedFcn', @(~,~) addLabels(true));
+uilabel(gf, 'Text', 'Name');
+enam = uieditfield(gf, 'Value', '');
+uilabel(gf, 'Text', 'Connected to');
+dcon = uidropdown(gf, 'Items', GP0.bus, 'ValueChangedFcn', @(~,~) addLength());
+uilabel(gf, 'Text', 'Line length [km]');
+elen = uieditfield(gf, 'numeric', 'Value', 5, 'Limits', [0.1 500]);
+lP = uilabel(gf, 'Text', 'P');
+eP = uieditfield(gf, 'numeric', 'Value', 0);
+lQ = uilabel(gf, 'Text', 'Q');
+eQ = uieditfield(gf, 'numeric', 'Value', 0);
+uilabel(gf, 'Text', 'Latitude');
+elat = uieditfield(gf, 'numeric', 'Value', 31.8, 'Limits', [29 34], 'ValueDisplayFormat', '%.4f', ...
+    'ValueChangedFcn', @(~,~) addLength());
+uilabel(gf, 'Text', 'Longitude');
+elon = uieditfield(gf, 'numeric', 'Value', 34.9, 'Limits', [34 36.5], 'ValueDisplayFormat', '%.4f', ...
+    'ValueChangedFcn', @(~,~) addLength());
+lhint = uilabel(gf, 'Text', ['Click the place on the map: the nearest station becomes the ' ...
+    'connection and the line length follows (both can be changed).'], 'WordWrap', 'on');
+lhint.Layout.Column = [1 3];
+uibutton(gf, 'Text', 'Add', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) addElement());
+gab = uigridlayout(gaa, [1 3]); gab.ColumnWidth = {160, 160, '1x'}; gab.Padding = [0 0 0 0];
+uibutton(gab, 'Text', 'Remove selected', 'ButtonPushedFcn', @(~,~) removeElement());
+uibutton(gab, 'Text', 'Show on map', 'ButtonPushedFcn', @(~,~) showElement());
+uilabel(gab, 'Text', '  Added elements (P, Q: edit in the Substations tab; km editable here)');
+tad = uitable(gaa, 'RowName', {}, 'CellEditCallback', @addedEdit, ...
+    'CellSelectionCallback', @(~,ev) setRow(ev));
+arow = [];
 
-pm = uipanel(g, 'Title', 'Map (click a station to include / exclude it)');
+pm = uipanel(g, 'Title', ['Map - click a station to include / exclude it ' ...
+    '(in the Add tab: click the place of the new element)']);
 pm.Layout.Row = [1 2]; pm.Layout.Column = 2;
 gm = uigridlayout(pm, [1 1]); gm.Padding = [0 0 0 0];
-gx = geoaxes(gm);
+gx = geoaxes(gm, 'ButtonDownFcn', @mapPlace);
 try, geobasemap(gx, 'streets-light'); catch, geobasemap(gx, 'landcover'); end
 hold(gx, 'on');
-nl = numel(GP0.branch); hl = gobjects(nl, 1);
-for k = 1:nl
-    f = GP0.from(k); t = GP0.to(k);
-    if GP0.is_trafo(k) || isnan(lat(f)) || isnan(lat(t)), continue; end
-    c = [0.1 0.3 0.85]; w = 1.5; if GP0.kv(f) >= 300, c = [0.85 0.1 0.1]; w = 2.5; end
-    hl(k) = geoplot(gx, lat([f t]), lon([f t]), '-', 'Color', c, 'LineWidth', w, ...
-        'UserData', c, 'PickableParts', 'none');
-end
-hs = geoscatter(gx, lat, lon, 60, zeros(nb, 3), 'filled', 'MarkerEdgeColor', 'k', ...
-    'ButtonDownFcn', @mapClick);
+drawMap();
 geolimits(gx, [29.4 33.45], [34.1 35.95]);
 
 % options / units
@@ -133,6 +172,7 @@ uibutton(ga, 'Text', 'Defaults', 'ButtonPushedFcn', @(~,~) defaults(), ...
     'Tooltip', 'Forget all GUI edits - back to models/IsraelGrid_params.m');
 logbox = uitextarea(ga, 'Editable', 'off', 'FontName', 'Consolas');
 
+addLabels(true);
 loadflow(false);
 if exist(grid_settings('file'), 'file')
     say(['Settings loaded from ' grid_settings('file')]);
@@ -214,6 +254,23 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         S.bus.has_src = logical(GP0.has_src(:));
         S.branch = struct('name', {GP0.branch(:)}, 'in_service', logical(GP0.in_service(:)), ...
             'trip_s', GP0.trip_s(:));
+        S.added = [];
+        if ~isempty(ADD)
+            for q = 1:numel(ADD)                 % P / Q may have been edited in the table
+                i = find(strcmp(GP0.bus, ADD(q).name), 1);
+                if isempty(i), continue; end
+                switch ADD(q).type
+                    case 'load',    ADD(q).P_MW = GP0.Pload_MW(i); ADD(q).Q_MVAr = GP0.Qload_MVAr(i);
+                    case 'gen',     ADD(q).P_MW = GP0.Pgen_MW(i);
+                    case 'renew',   ADD(q).P_MW = GP0.Pres_MW(i);
+                    case 'storage', ADD(q).P_MW = GP0.Pstor_MW(i);
+                end
+                ADD(q).Vset_pu = GP0.Vset_pu(i);
+                k = find(strcmp(GP0.branch, [ADD(q).name '-' ADD(q).to]), 1);
+                if ~isempty(k), ADD(q).len_km = GP0.len_km(k); end
+            end
+            S.added = ADD;
+        end
         S.sim = struct('stop_s', estop.Value, 'units', units, 'model', ename.Value, ...
             'breakers', dbrk.Value, 'measure_all', cmeas.Value, 'map', cmap.Value, 'timeout', etmo.Value);
         try
@@ -227,10 +284,170 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         if ~strcmp(uiconfirm(fig, 'Forget all edits made here and return to models/IsraelGrid_params.m?', ...
                 'Defaults', 'Options', {'Defaults', 'Cancel'}, 'DefaultOption', 2), 'Defaults'), return; end
         grid_settings('reset');
+        ADD = ADD([]);
         evalin('base', 'IsraelGrid_params;');
-        GP0 = evalin('base', 'GP'); sel(:) = true;
+        GP0 = evalin('base', 'GP');
+        setupGP(GP0.bus); drawMap();
         say('Back to the defaults of models/IsraelGrid_params.m (settings file deleted).');
         loadflow(false);
+    end
+    % ------------------------------------------------ network / map set-up
+    function setupGP(selnames)
+        nb = numel(GP0.bus); nl = numel(GP0.branch);
+        [lat, lon] = gp_coords(GP0);
+        reg = repmat({''}, nb, 1);
+        [tf, j] = ismember(GP0.bus, {net.bus.name});
+        reg(tf) = {net.bus(j(tf)).region};
+        for q = 1:numel(ADD)                     % added: region of the connection
+            i = find(strcmp(GP0.bus, ADD(q).name), 1); t = find(strcmp(GP0.bus, ADD(q).to), 1);
+            if ~isempty(i) && ~isempty(t), reg{i} = reg{t}; end
+        end
+        sel = ismember(GP0.bus(:), selnames);
+        if ~isempty(dcon) && isgraphics(dcon)
+            v = dcon.Value; dcon.Items = GP0.bus;
+            if any(strcmp(GP0.bus, v)), dcon.Value = v; end
+        end
+    end
+    function drawMap()
+        delete(gx.Children);
+        hl = gobjects(nl, 1);
+        for k = 1:nl
+            f = GP0.from(k); t = GP0.to(k);
+            if GP0.is_trafo(k), continue; end
+            c = [0.1 0.3 0.85]; w = 1.5; if GP0.kv(f) >= 300, c = [0.85 0.1 0.1]; w = 2.5; end
+            hl(k) = geoplot(gx, lat([f t]), lon([f t]), '-', 'Color', c, 'LineWidth', w, ...
+                'UserData', c, 'PickableParts', 'none');
+        end
+        hs = geoscatter(gx, lat, lon, 60, zeros(nb, 3), 'filled', 'MarkerEdgeColor', 'k', ...
+            'ButtonDownFcn', @mapClick);
+        ht = gobjects(numel(ADD), 1);
+        mk = struct('load', 'v', 'gen', 's', 'renew', 'p', 'storage', 'd');
+        for q = 1:numel(ADD)
+            i = find(strcmp(GP0.bus, ADD(q).name), 1);
+            if isempty(i), continue; end
+            geoplot(gx, lat(i), lon(i), mk.(ADD(q).type), 'MarkerSize', 14, 'Color', 'k', ...
+                'LineWidth', 1.5, 'PickableParts', 'none');
+            ht(q) = text(gx, lat(i), lon(i) + 0.03, ADD(q).name, 'FontSize', 8, ...
+                'FontWeight', 'bold', 'PickableParts', 'none');
+        end
+        hpick = geoplot(gx, NaN, NaN, '+', 'MarkerSize', 18, 'LineWidth', 2.5, ...
+            'Color', [0.8 0 0.8], 'PickableParts', 'none');
+    end
+    % ------------------------------------------------ adding elements
+    function addLabels(newName)
+        u = 'MW'; uq = 'MVAr';
+        if strcmp(units, 'pu'), u = 'pu'; uq = 'pu'; end
+        switch dtyp.Value
+            case 'load',    lP.Text = ['P demand [' u ']']; lQ.Text = ['Q demand [' uq ']'];
+            case 'storage', lP.Text = ['P [' u '] +discharge/-charge']; lQ.Text = 'Vset [pu]';
+            otherwise,      lP.Text = ['P generation [' u ']']; lQ.Text = 'Vset [pu]';
+        end
+        if newName
+            if ~strcmp(dtyp.Value, 'load') && (eQ.Value < 0.8 || eQ.Value > 1.2), eQ.Value = 1.01; end
+            pre = struct('load', 'LOAD', 'gen', 'GEN', 'renew', 'RES', 'storage', 'STOR');
+            n = 1; while any(strcmpi(GP0.bus, sprintf('%s%d', pre.(dtyp.Value), n))), n = n + 1; end
+            if isempty(enam.Value) || ~isempty(regexp(enam.Value, '^(LOAD|GEN|RES|STOR)\d+$', 'once'))
+                enam.Value = sprintf('%s%d', pre.(dtyp.Value), n);
+            end
+        end
+    end
+    function mapPlace(~, ev)
+        if tg.SelectedTab ~= ta, return; end
+        p = ev.IntersectionPoint;
+        elat.Value = min(max(p(1), 29), 34); elon.Value = min(max(p(2), 34), 36.5);
+        d = (lat - p(1)).^2 + ((lon - p(2))*cosd(p(1))).^2;
+        near = find(d <= min(d) + 1e-9);
+        [~, m] = min(GP0.kv(near)); dcon.Value = GP0.bus{near(m)};   % 161 kV of a 400/161 site
+        addLength();
+    end
+    function addLength()
+        t = find(strcmp(GP0.bus, dcon.Value), 1);
+        if isempty(t), return; end
+        dkm = 6371*acos(min(1, sind(lat(t))*sind(elat.Value) + ...
+            cosd(lat(t))*cosd(elat.Value)*cosd(lon(t) - elon.Value)));
+        elen.Value = max(1, round(1.15*dkm*10)/10);       % route ~15% longer than straight
+        hpick.LatitudeData = elat.Value; hpick.LongitudeData = elon.Value;
+    end
+    function addElement()
+        e = cell2struct(cell(numel(AF), 1), AF, 1);
+        e.name = strtrim(enam.Value); e.type = dtyp.Value; e.to = dcon.Value;
+        e.len_km = elen.Value; e.lat = elat.Value; e.lon = elon.Value;
+        fct = 1; if strcmp(units, 'pu'), fct = Sb; end
+        e.P_MW = eP.Value*fct; e.Q_MVAr = 0; e.Vset_pu = 1.01;
+        if strcmp(e.type, 'load')
+            e.Q_MVAr = eQ.Value*fct; e.Vset_pu = 1;
+            if e.P_MW < 0 || e.Q_MVAr < 0
+                uialert(fig, 'A consumer takes power: P and Q must be >= 0.', 'Add element'); return
+            end
+        else
+            e.Vset_pu = eQ.Value;
+            if e.Vset_pu < 0.8 || e.Vset_pu > 1.2
+                uialert(fig, 'Vset must be within 0.8 .. 1.2 pu.', 'Add element'); return
+            end
+        end
+        try
+            G = gp_add_element(GP0, e);
+        catch err
+            uialert(fig, err.message, 'Add element'); return
+        end
+        keepSel = [GP0.bus(sel); {e.name}];
+        GP0 = G; ADD(end+1, 1) = e;
+        if ~isfield(GP0, 'lat') || numel(GP0.lat) ~= numel(GP0.bus)
+            [GP0.lat, GP0.lon] = gp_coords(GP0);
+        end
+        setupGP(keepSel);
+        drawMap();
+        say(sprintf('Added %s: %s, %.4g MW, line %.1f km to %s (%g kV) - press Build model.', ...
+            e.name, TYL{strcmp(TY, e.type)}, e.P_MW, e.len_km, e.to, GP0.kv(end)));
+        addLabels(true);
+        changed(true);
+    end
+    function removeElement()
+        if isempty(arow) || arow > numel(ADD)
+            say('Select an element in the table first.'); return
+        end
+        gone = {ADD(arow).name};
+        ch = true;                               % elements connected to it go too
+        while ch
+            ch = false;
+            for q = 1:numel(ADD)
+                if ~ismember(ADD(q).name, gone) && ismember(ADD(q).to, gone)
+                    gone{end+1} = ADD(q).name; ch = true; %#ok<AGROW>
+                end
+            end
+        end
+        if ~strcmp(uiconfirm(fig, ['Remove ' strjoin(gone, ', ') '?'], 'Remove element', ...
+                'Options', {'Remove', 'Cancel'}, 'DefaultOption', 2), 'Remove'), return; end
+        keepSel = GP0.bus(sel);
+        ADD = ADD(~ismember({ADD.name}, gone)); arow = [];
+        saveSettings();                          % then rebuild GP from the saved state
+        evalin('base', 'IsraelGrid_params;');
+        GP0 = evalin('base', 'GP');
+        setupGP(keepSel); drawMap();
+        say(['Removed ' strjoin(gone, ', ') ' - press Build model.']);
+        changed(true);
+    end
+    function showElement()
+        if isempty(arow) || arow > numel(ADD), return; end
+        i = find(strcmp(GP0.bus, ADD(arow).name), 1);
+        if isempty(i), return; end
+        geolimits(gx, lat(i) + [-0.25 0.25], lon(i) + [-0.25 0.25]);
+    end
+    function setRow(ev)
+        arow = [];
+        if ~isempty(ev.Indices), arow = ev.Indices(1, 1); end
+    end
+    function addedEdit(~, ev)
+        r = ev.Indices(1); v = ev.NewData;
+        if ischar(v) || isstring(v), v = str2double(v); end
+        if ev.Indices(2) ~= 5 || ~isscalar(v) || ~isfinite(v) || v < 0.1
+            say('Line length must be >= 0.1 km - edit ignored.'); refresh(); return
+        end
+        k = find(strcmp(GP0.branch, [ADD(r).name '-' ADD(r).to]), 1);
+        ADD(r).len_km = v;
+        if ~isempty(k), GP0.len_km(k) = v; end
+        say(sprintf('%s: line to %s = %.1f km', ADD(r).name, ADD(r).to, v));
+        changed(true);
     end
     function s = sig()
         % what fixes the block structure of the model
@@ -242,6 +459,10 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     function mapClick(~, ev)
         p = ev.IntersectionPoint;
         [d, i] = min((lat - p(1)).^2 + (lon - p(2)).^2);
+        if tg.SelectedTab == ta                  % Add tab: station = connection
+            if d < 0.05^2, dcon.Value = GP0.bus{i}; addLength(); end
+            return
+        end
         if d < 0.05^2
             % co-located 400/161 kV stations: toggle both
             same = abs(lat - lat(i)) < 1e-6 & abs(lon - lon(i)) < 1e-6;
@@ -250,7 +471,12 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         end
     end
     function setUnits(u)
-        units = u; refresh(); saveSettings();
+        if ~strcmp(u, units)
+            fct = Sb; if strcmp(u, 'pu'), fct = 1/Sb; end
+            eP.Value = eP.Value/fct;
+            if strcmp(dtyp.Value, 'load'), eQ.Value = eQ.Value/fct; end
+        end
+        units = u; addLabels(false); refresh(); saveSettings();
     end
     function loadflow(verbose)
         LF = []; info = [];
@@ -311,6 +537,23 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             'Trip at [s] (1e6=never)', 'In model'};
         tbr.ColumnEditable = [true false(1, 6) true false];
         tbr.ColumnWidth = {70, 140, 85, 85, 40, 50, 50, 140, 65};
+        % added elements
+        D = cell(numel(ADD), 9);
+        for q = 1:numel(ADD)
+            i = find(strcmp(GP0.bus, ADD(q).name), 1);
+            k = find(strcmp(GP0.branch, [ADD(q).name '-' ADD(q).to]), 1);
+            if isempty(i) || isempty(k), continue; end
+            pq = [GP0.Pload_MW(i) + GP0.Pgen_MW(i) + GP0.Pres_MW(i) + GP0.Pstor_MW(i), GP0.Qload_MVAr(i)];
+            if ~ru, pq = pq/Sb; end
+            D(q, :) = {ADD(q).name, TYL{strcmp(TY, ADD(q).type)}, ADD(q).to, GP0.kv(i), ...
+                GP0.len_km(k), rnd(pq(1), 1 + 3*~ru), rnd(pq(2), 1 + 3*~ru), Vs{i}, ...
+                ternary(act(i), 'yes', 'no')};
+        end
+        tad.Data = D;
+        tad.ColumnName = {'Name', 'Type', 'Connected to', 'kV', 'Line [km]', ['P' up], ['Q' uq], ...
+            ['V' vu], 'In model'};
+        tad.ColumnEditable = [false(1, 4) true false(1, 4)];
+        tad.ColumnWidth = {80, 190, 90, 40, 70, 70, 70, 70, 60};
         % map colours: included -> voltage colour (or orange), excluded grey
         C = repmat([0.75 0.75 0.75], nb, 1);
         for i = find(sel)'

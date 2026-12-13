@@ -16,8 +16,8 @@ function fig = plot_ee_map(out, varargin)
 o = struct('basemap', 'streets-light', 'vlim', [0.9 1.1], 'step', 0.005, 'units', 'pu');
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k+1}; end
 GP = evalin('base', 'GP');
-net = israel_grid('2025');
-names = {net.bus.name}; lat = [net.bus.lat]; lon = [net.bus.lon];
+[lat, lon] = gp_coords(GP);                   % incl. buses added in grid_gui
+names = GP.bus(:)';
 bi = @(n) find(strcmp(names, n), 1);
 
 % ---- voltage amplitude per measured bus on a common time grid

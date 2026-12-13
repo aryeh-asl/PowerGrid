@@ -101,6 +101,28 @@ assert(~G.in_service(1) && G.trip_s(1) == 0.05 && G.stop_s == 0.3 && strcmp(L.si
 grid_settings('reset');
 G = grid_settings('apply', GP);
 assert(~exist(f, 'file') && isequal(G.Pload_MW, GP.Pload_MW));
+n = n + 1;
+% new elements (gp_add_element via grid_settings): storage, consumer, source on a new bus
+S = struct();
+S.added = struct('name', {'STOR1'; 'LOAD1'; 'GEN1'}, 'type', {'storage'; 'load'; 'gen'}, ...
+    'to', {'AFULA'; 'STOR1'; 'HAIFA'}, 'len_km', {12; 3; 8}, 'lat', {32.65; 32.66; 32.85}, ...
+    'lon', {35.35; 35.38; 35.05}, 'P_MW', {200; 150; 100}, 'Q_MVAr', {0; 40; 0}, 'Vset_pu', {1.01; 1; 1.01});
+grid_settings('save', S);
+G = grid_settings('apply', GP); G = gp_powerflow(G);
+nb0 = numel(GP.bus); nl0 = numel(GP.branch);
+assert(numel(G.bus) == nb0 + 3 && numel(G.branch) == nl0 + 3 && G.converged);
+i1 = strcmp(G.bus, 'STOR1'); i2 = strcmp(G.bus, 'LOAD1');
+assert(G.Pstor_MW(i1) == 200 && G.has_src(i1) && G.Pload_MW(i2) == 150 && ~G.has_src(i2));
+assert(G.kv(i1) == 161 && abs(G.V_pu(i2) - 1) < 0.1 && G.len_km(end - 1) == 3);
+[la, lo] = gp_coords(G);
+assert(abs(la(i1) - 32.65) < 1e-9 && isequal(la(1:nb0), gp_coords(GP)));
+[H, inf3] = gp_subset(G, ~strcmp(G.bus, 'EILAT'), true);
+assert(any(strcmp(H.bus, 'LOAD1')) && H.converged && numel(H.lat) == numel(H.bus));
+S.added(1).name = 'BAD NAME';                   % invalid -> skipped with a warning, dependants too
+grid_settings('save', S);
+w = warning('off', 'all'); G = grid_settings('apply', GP); warning(w);
+assert(numel(G.bus) == nb0 + 1);
+grid_settings('reset');
 if ~isempty(bak), movefile(bak, f); end
 n = n + 1;
 fprintf('\nAll %d tests passed.\n', n);
