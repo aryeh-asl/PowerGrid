@@ -118,16 +118,20 @@ elon = place(uieditfield(gf, 'numeric', 'Value', 34.9, 'Limits', [34 36.5], 'Val
 place(uilabel(gf, 'Text', ['Click the place on the map: the nearest station becomes the ' ...
     'connection and the line length follows (both can be changed).'], 'WordWrap', 'on'), 6, [1 3]);
 place(uibutton(gf, 'Text', 'Add', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) addElement()), 6, 4);
-gab = uigridlayout(gaa, [1 3]); gab.ColumnWidth = {160, 160, '1x'}; gab.Padding = [0 0 0 0];
+gab = uigridlayout(gaa, [1 4]); gab.ColumnWidth = {140, 120, 140, '1x'}; gab.Padding = [0 0 0 0];
 uibutton(gab, 'Text', 'Remove selected', 'ButtonPushedFcn', @(~,~) removeElement());
 uibutton(gab, 'Text', 'Show on map', 'ButtonPushedFcn', @(~,~) showElement());
-uilabel(gab, 'Text', '  Added elements (P, Q: edit in the Substations tab; km editable here)');
+uibutton(gab, 'Text', 'Move on map', 'ButtonPushedFcn', @(~,~) startMove(arow), ...
+    'Tooltip', 'Then click the new place on the map (or click the element itself on the map)');
+uilabel(gab, 'Text', '  P, Q: edit in the Substations tab;  km, Lat, Lon editable here');
 tad = uitable(gaa, 'RowName', {}, 'CellEditCallback', @addedEdit, ...
     'CellSelectionCallback', @(~,ev) setRow(ev));
 arow = [];
 
-pm = uipanel(g, 'Title', ['Map - click a station to include / exclude it ' ...
-    '(in the Add tab: click the place of the new element)']);
+mapTitle = ['Map - click a station to include / exclude it ' ...
+    '(Add tab: click the place of a new element; click an added element to move it)'];
+pm = uipanel(g, 'Title', mapTitle);
+moveQ = [];                                    % added element being moved
 pm.Layout.Row = [1 2]; pm.Layout.Column = 2;
 gm = uigridlayout(pm, [1 1]); gm.Padding = [0 0 0 0];
 gx = geoaxes(gm, 'ButtonDownFcn', @mapPlace);
@@ -331,8 +335,10 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         for q = 1:numel(ADD)
             i = find(strcmp(GP0.bus, ADD(q).name), 1);
             if isempty(i), continue; end
+            qq = q;
             geoplot(gx, lat(i), lon(i), mk.(ADD(q).type), 'MarkerSize', 14, 'Color', 'k', ...
-                'LineWidth', 1.5, 'PickableParts', 'none');
+                'MarkerFaceColor', [1 0.85 0.3], 'LineWidth', 1.5, ...
+                'ButtonDownFcn', @(~,ev) elementClick(qq, ev));
             ht(q) = text(gx, lat(i), lon(i) + 0.03, ADD(q).name, 'FontSize', 8, ...
                 'FontWeight', 'bold', 'PickableParts', 'none');
         end
@@ -391,8 +397,9 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         addLength();
     end
     function mapPlace(~, ev)
-        if tg.SelectedTab ~= ta, return; end
         p = ev.IntersectionPoint;
+        if ~isempty(moveQ), moveTo(p(1), p(2)); return; end
+        if tg.SelectedTab ~= ta, return; end
         elat.Value = min(max(p(1), 29), 34); elon.Value = min(max(p(2), 34), 36.5);
         d = (lat - p(1)).^2 + ((lon - p(2))*cosd(p(1))).^2;
         near = find(d <= min(d) + 1e-9);
@@ -402,9 +409,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     function addLength()
         t = find(strcmp(GP0.bus, dcon.Value), 1);
         if isempty(t), return; end
-        dkm = 6371*acos(min(1, sind(lat(t))*sind(elat.Value) + ...
-            cosd(lat(t))*cosd(elat.Value)*cosd(lon(t) - elon.Value)));
-        elen.Value = max(1, round(1.15*dkm*10)/10);       % route ~15% longer than straight
+        elen.Value = routeKm(lat(t), lon(t), elat.Value, elon.Value);
         hpick.LatitudeData = elat.Value; hpick.LongitudeData = elon.Value;
     end
     function addElement()
@@ -481,6 +486,15 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     function addedEdit(~, ev)
         r = ev.Indices(1); v = ev.NewData;
         if ischar(v) || isstring(v), v = str2double(v); end
+        i = find(strcmp(GP0.bus, ADD(r).name), 1);
+        if any(ev.Indices(2) == [10 11]) && ~isempty(i)
+            la = lat(i); lo = lon(i);
+            if ev.Indices(2) == 10, la = v; else, lo = v; end
+            if ~isscalar(v) || ~isfinite(v) || la < 29 || la > 34 || lo < 34 || lo > 36.5
+                say('Location outside the map (lat 29..34, lon 34..36.5) - edit ignored.'); refresh(); return
+            end
+            moveQ = r; moveTo(la, lo); return
+        end
         if ev.Indices(2) ~= 5 || ~isscalar(v) || ~isfinite(v) || v < 0.1
             say('Line length must be >= 0.1 km - edit ignored.'); refresh(); return
         end
@@ -488,6 +502,55 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         ADD(r).len_km = v;
         if ~isempty(k), GP0.len_km(k) = v; end
         say(sprintf('%s: line to %s = %.1f km', ADD(r).name, ADD(r).to, v));
+        changed(true);
+    end
+    % ------------------------------------------------ moving added elements
+    function elementClick(q, ev)
+        if isequal(moveQ, q)                    % second click on it: cancel
+            moveQ = []; pm.Title = mapTitle; hpick.LatitudeData = NaN; hpick.LongitudeData = NaN;
+            say('Move cancelled.'); return
+        end
+        if ~isempty(moveQ)                      % moving another one: put it here
+            p = ev.IntersectionPoint; moveTo(p(1), p(2)); return
+        end
+        startMove(q);
+    end
+    function startMove(q)
+        if isempty(q) || q > numel(ADD)
+            say('Select an added element in the table (or click it on the map) first.'); return
+        end
+        i = find(strcmp(GP0.bus, ADD(q).name), 1);
+        if isempty(i), return; end
+        moveQ = q; arow = q;
+        hpick.LatitudeData = lat(i); hpick.LongitudeData = lon(i);
+        pm.Title = sprintf('MOVING %s: click its new place on the map (click %s again to cancel)', ...
+            ADD(q).name, ADD(q).name);
+        say(sprintf('Moving %s - click its new place on the map.', ADD(q).name));
+    end
+    function moveTo(la, lo)
+        q = moveQ; moveQ = []; pm.Title = mapTitle;
+        if isempty(q) || q > numel(ADD), return; end
+        la = min(max(la, 29), 34); lo = min(max(lo, 34), 36.5);
+        if ~isfield(GP0, 'lat') || numel(GP0.lat) ~= numel(GP0.bus)
+            [GP0.lat, GP0.lon] = gp_coords(GP0);
+        end
+        i = find(strcmp(GP0.bus, ADD(q).name), 1);
+        if isempty(i), return; end
+        GP0.lat(i) = la; GP0.lon(i) = lo; lat(i) = la; lon(i) = lo;
+        ADD(q).lat = la; ADD(q).lon = lo;
+        % its own line and the lines of elements connected to it follow the new distance
+        msg = {};
+        for r = 1:numel(ADD)
+            if r ~= q && ~strcmp(ADD(r).to, ADD(q).name), continue; end
+            a = find(strcmp(GP0.bus, ADD(r).name), 1); b = find(strcmp(GP0.bus, ADD(r).to), 1);
+            k = find(strcmp(GP0.branch, [ADD(r).name '-' ADD(r).to]), 1);
+            if isempty(a) || isempty(b) || isempty(k), continue; end
+            GP0.len_km(k) = routeKm(lat(a), lon(a), lat(b), lon(b)); ADD(r).len_km = GP0.len_km(k);
+            msg{end+1} = sprintf('%s %.1f km', GP0.branch{k}, GP0.len_km(k)); %#ok<AGROW>
+        end
+        drawMap();
+        say(sprintf('Moved %s to %.4f, %.4f (line: %s). Build model to update the Simulink layout.', ...
+            ADD(q).name, la, lo, strjoin(msg, ', ')));
         changed(true);
     end
     function s = sig()
@@ -499,6 +562,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
     end
     function mapClick(~, ev)
         p = ev.IntersectionPoint;
+        if ~isempty(moveQ), moveTo(p(1), p(2)); return; end
         [d, i] = min((lat - p(1)).^2 + (lon - p(2)).^2);
         if tg.SelectedTab == ta                  % Add tab: station = connection
             if d < 0.05^2, dcon.Value = GP0.bus{i}; conChanged(); end
@@ -574,7 +638,7 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
         tbr.ColumnEditable = [true false(1, 6) true false];
         tbr.ColumnWidth = {70, 140, 85, 85, 40, 50, 50, 140, 65};
         % added elements
-        D = cell(numel(ADD), 9);
+        D = cell(numel(ADD), 11);
         for q = 1:numel(ADD)
             i = find(strcmp(GP0.bus, ADD(q).name), 1);
             k = find(strcmp(GP0.branch, [ADD(q).name '-' ADD(q).to]), 1);
@@ -583,13 +647,13 @@ app = struct('fig', fig, 'selection', @() GP0.bus(sel), 'GP', @() GP0);
             if ~ru, pq = pq/Sb; end
             D(q, :) = {ADD(q).name, TYL{strcmp(TY, ADD(q).type)}, ADD(q).to, GP0.kv(i), ...
                 GP0.len_km(k), rnd(pq(1), 1 + 3*~ru), rnd(pq(2), 1 + 3*~ru), Vs{i}, ...
-                ternary(act(i), 'yes', 'no')};
+                ternary(act(i), 'yes', 'no'), rnd(lat(i), 4), rnd(lon(i), 4)};
         end
         tad.Data = D;
         tad.ColumnName = {'Name', 'Type', 'Connected to', 'kV', 'Line [km]', ['P' up], ['Q' uq], ...
-            ['V' vu], 'In model'};
-        tad.ColumnEditable = [false(1, 4) true false(1, 4)];
-        tad.ColumnWidth = {80, 190, 90, 40, 70, 70, 70, 70, 60};
+            ['V' vu], 'In model', 'Lat', 'Lon'};
+        tad.ColumnEditable = [false(1, 4) true false(1, 4) true true];
+        tad.ColumnWidth = {75, 170, 90, 40, 65, 65, 65, 65, 55, 70, 70};
         % map colours: included -> voltage colour (or orange), excluded grey
         C = repmat([0.75 0.75 0.75], nb, 1);
         for i = find(sel)'
@@ -688,4 +752,10 @@ end
 function h = place(h, r, c)
 % put a component in row r, column(s) c of its grid layout
 h.Layout.Row = r; h.Layout.Column = c;
+end
+
+function km = routeKm(la1, lo1, la2, lo2)
+% line length: great-circle distance + 15 % (routing), at least 1 km
+d = 6371*acos(min(1, sind(la1)*sind(la2) + cosd(la1)*cosd(la2)*cosd(lo1 - lo2)));
+km = max(1, round(1.15*d*10)/10);
 end
