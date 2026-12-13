@@ -25,7 +25,7 @@ A = {'N', 'C', 'S'};
 for a = 1:3
     y = 40 + (a-1)*360; s = A{a}; ai = num2str(a);
     add('Step', ['dPL_' s], [20 y 50 y+30], [0 1], 'Time', 'FP.t_dist', 'Before', '0', ...
-        'After', ['FP.dP_MW(' ai ')/FP.Sb_MW']);
+        'After', ['FP.dP_MW(' ai ')/FP.Sb_MW'], 'SampleTime', '0');
     add('Sum', ['Swing_' s], [200 y 220 y+100], [5 1], 'Inputs', '++---', 'IconShape', 'rectangular');
     add('Gain', ['invM_' s], [250 y+35 300 y+65], [1 1], 'Gain', ['1/(2*FP.H(' ai '))']);
     add('Integrator', ['w_' s], [330 y+35 360 y+65], [1 1], 'InitialCondition', '0');

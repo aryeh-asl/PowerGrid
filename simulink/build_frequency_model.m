@@ -44,7 +44,7 @@ L = 'simulink/';
 for a = 1:3
     y = 60 + (a-1)*330; s = A{a}; ai = num2str(a);
     blk(sub, ['dPL_' s], [L 'Sources/Step'], [20 y 50 y+30], 'Time', 't_dist', ...
-        'Before', '0', 'After', ['dP_MW(' ai ')/Sb_MW']);
+        'Before', '0', 'After', ['dP_MW(' ai ')/Sb_MW'], 'SampleTime', '0');
     blk(sub, ['Swing_' s], [L 'Math Operations/Sum'], [200 y 220 y+100], 'Inputs', '++---', ...
         'IconShape', 'rectangular');
     blk(sub, ['invM_' s], [L 'Math Operations/Gain'], [250 y+35 290 y+65], 'Gain', ['1/(2*H(' ai '))']);
