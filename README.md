@@ -142,6 +142,10 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 ### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
 #### 🖱️ ממשק גרפי – בחירת תחנות, pu / יחידות אמיתיות
+> **קיצור דרך בשולחן העבודה (Windows)**: לחיצה כפולה על `tools\windows\install_shortcut.bat` יוצרת קיצור **PowerGrid**
+> (אייקון כובע בוגרים כחול עם M.A. בצהוב) שפותח את MATLAB העדכני המותקן בתיקיית המאגר ומריץ `setup_powergrid; grid_gui`.
+> גרסת MATLAB אחרת: `powershell -ExecutionPolicy Bypass -File tools\windows\create_shortcut.ps1 -Matlab "C:\...\bin\matlab.exe"`.
+
 ```matlab
 setup_powergrid
 grid_gui
