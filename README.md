@@ -161,6 +161,10 @@ net = net_add(net, 'gen', 'name', 'PV new', 'bus', 'ARAVA', 'pmax', 1000, ...
 ### 5. מודלים ב-Simulink / Simscape – עם פרמטרים לשינוי
 
 #### 🖱️ ממשק גרפי – בחירת תחנות, עריכה, הוספת רכיבים, רשת חלוקה
+> **קיצור דרך בשולחן העבודה (Windows)**: לחיצה כפולה על `tools\windows\install_shortcut.bat` יוצרת קיצור **PowerGrid**
+> (אייקון כובע בוגרים כחול עם M.A. בצהוב) שפותח את MATLAB העדכני המותקן בתיקיית המאגר ומריץ `setup_powergrid; grid_gui`.
+> גרסת MATLAB אחרת: `powershell -ExecutionPolicy Bypass -File tools\windows\create_shortcut.ps1 -Matlab "C:\...\bin\matlab.exe"`.
+
 ```matlab
 setup_powergrid
 grid_gui
@@ -192,6 +196,9 @@ grid_gui
   מחושב מחדש מהמרחק, וזרימת העומס נפתרת מחדש. כדי לעדכן את מיקום הבלוקים ב-Simulink – **Build model**.
 - **רשת החלוקה וווסתי המתח בשנאים** – בלשונית *Distribution (MV / LV)* ובעמודות ה-tap בלשונית *Lines and transformers*.
   פירוט בסעיף 6 למטה.
+- **LV voltages** – גרף מתחי המתח הנמוך (0.4 kV) לאורך הסימולציה (`plot_lv_voltages(out)`): למעלה כל פס LV
+  (צבע לכל תחנה, סגנון קו לכל מרכז חלוקה), עם תחום ±10% וערך זרימת העומס (עיגול בסוף); למטה המתח הנמוך ביותר /
+  הממוצע / הגבוה ביותר. ה-GUI מודד תמיד את פסי ה-LV כשרשת החלוקה משתתפת, והגרף נפתח אוטומטית אחרי Run.
 - **Close other windows** סוגר את כל חלונות הגרפים והתוצאות (ומסתיר את חלונות Simulink, בלי לסגור את המודלים) – חלון ה-GUI נשאר.
 - שינוי עומס/ייצור דורש רק **Run**. שינוי בבחירת תחנות, Source, קו בשירות או מפסק משנה את מבנה המודל –
   השורה האדומה מבקשת **Build model**.
